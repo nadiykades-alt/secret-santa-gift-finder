@@ -1,0 +1,4 @@
+.env
+traces/
+node_modules/
+.DS_Store
