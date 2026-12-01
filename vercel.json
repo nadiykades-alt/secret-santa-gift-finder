@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
   "regions": ["fra1"],
   "functions": {
     "api/search.js": { "maxDuration": 60 }
