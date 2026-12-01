@@ -6,6 +6,21 @@ one Claude call ranks them → up to five cards with a grounded "Why it fits".
 
 No npm dependencies. One Node server, three adapters, one model call.
 
+**Live:** https://secret-santa-gift-finder.vercel.app
+
+---
+
+## Deployment (Vercel)
+
+- `public/` is served as static files; `api/search.js` and `api/config.js` are Vercel functions that
+  call the same `lib/pipeline.js` as the local server. `server.js` is for local use only.
+- `vercel.json` sets no framework, `public` as output, region `fra1` (Frankfurt, close to the Dutch
+  shops) and a 60 s limit for search.
+- Keys go in Vercel → project → Settings → Environment Variables (`ANTHROPIC_API_KEY`, optionally
+  `BOL_CLIENT_ID` / `BOL_CLIENT_SECRET`), then redeploy.
+- On Vercel each request's trace is printed to the function log (Vercel → project → Logs) instead of
+  `traces/`; `/trace.html` only works locally.
+
 ---
 
 ## Setup
