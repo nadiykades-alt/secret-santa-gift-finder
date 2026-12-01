@@ -1,0 +1,14 @@
+{
+  "name": "secret-santa-gift-finder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Postcard-style Secret Santa gift finder that searches Dutch shops live and ranks verified offers with Claude.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "scenarios": "node scripts/scenarios.js"
+  }
+}
