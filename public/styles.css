@@ -13,9 +13,16 @@
   --red-deep: #7d1121;
   --pine: #1f3b31;
   --pine-tint: #e3ebe2;
-  --scene: #2b4799;
+  --scene: #a3192b;
   --winter: #d4e3f6;
   --gold: #b48a3c;
+
+  /* the page itself is midnight blue; cards stay ivory paper */
+  --page: #141a3d;
+  --on-dark: #f3ecdf;
+  --on-dark-2: rgba(243, 236, 223, 0.72);
+  --line-dark: rgba(243, 236, 223, 0.22);
+  --red-bright: #e24a59;
 
   --serif: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
   --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -29,11 +36,13 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--page);
+  color: var(--on-dark);
   font: 400 16px/1.5 var(--sans);
   overflow-x: hidden;
 }
+/* paper surfaces keep dark ink */
+.postcard, .gift, .empty, .scene__arch { color: var(--ink); }
 /* fine paper grain over everything, never intercepts clicks */
 body::before {
   content: '';
@@ -41,15 +50,15 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 100;
-  opacity: 0.32;
-  mix-blend-mode: multiply;
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 h1, h2, h3, p { margin: 0; }
 button, input { font: inherit; color: inherit; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--red-bright); outline-offset: 3px; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 12px; z-index: 200; }
 .skip:focus { left: 8px; }
@@ -85,7 +94,7 @@ a { color: inherit; }
   font-size: 12px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: var(--on-dark-2);
 }
 .title {
   margin-top: 14px;
@@ -99,7 +108,7 @@ a { color: inherit; }
   display: block;
   font-style: italic;
   font-size: clamp(40px, 8vw, 112px);
-  color: var(--red);
+  color: var(--red-bright);
   margin-top: 0.08em;
 }
 @media (min-width: 921px) {
@@ -111,7 +120,7 @@ a { color: inherit; }
   max-width: 34em;
   margin: 22px auto 0;
   font-size: clamp(15px, 1.6vw, 18px);
-  color: var(--ink-2);
+  color: var(--on-dark-2);
 }
 .shopline {
   list-style: none;
@@ -136,9 +145,10 @@ a { color: inherit; }
 .postmark {
   position: absolute;
   right: var(--gutter);
-  top: clamp(14px, 2vw, 28px);
-  width: clamp(96px, 8.5vw, 128px);
-  color: var(--ink);
+  top: 12px;
+  right: 16px;
+  width: clamp(90px, 7.5vw, 116px);
+  color: var(--on-dark);
   opacity: 0.55;
   transform: rotate(-9deg);
   font-family: var(--sans);
@@ -211,7 +221,7 @@ form { margin-top: 6px; }
 .q {
   border: 0;
   margin: 0;
-  padding: 20px 0 18px;
+  padding: 26px 0 26px;
   border-bottom: 1px dashed var(--line);
   min-width: 0;
 }
@@ -226,17 +236,18 @@ form { margin-top: 6px; }
 .q legend + * { clear: both; }
 .q__no {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   font-family: var(--sans);
   font-size: 11px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--red);
 }
-.q__hint { clear: both; margin-top: 6px; font-size: 13.5px; color: var(--ink-3); }
+.q__hint { clear: both; padding-top: 8px; font-size: 13.5px; color: var(--ink-3); }
 .q__error { margin-top: 8px; font-size: 14px; color: var(--red); font-weight: 500; }
 
-.chips { clear: both; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+/* padding, not margin: margins collapse against the floated legend and the gap disappears */
+.chips { clear: both; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 20px; }
 .chip { position: relative; cursor: pointer; }
 .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .chip span {
@@ -280,7 +291,7 @@ form { margin-top: 6px; }
   grid-template-columns: 44px minmax(0, 150px) 44px;
   align-items: center;
   gap: 10px;
-  margin-top: 14px;
+  padding-top: 20px;
 }
 .budget__step {
   width: 44px;
@@ -359,14 +370,16 @@ form { margin-top: 6px; }
   gap: 8px;
   min-height: 44px;
   padding: 8px 18px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid currentColor;
   border-radius: 999px;
   background: transparent;
+  color: inherit;
   font-weight: 500;
   font-size: 15px;
   cursor: pointer;
 }
-.link-btn:hover { background: var(--ink); color: var(--card); }
+/* works on ivory cards and on the midnight page */
+.link-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 
 /* ---------- the gift machine scene ---------- */
 .scene {
@@ -467,10 +480,10 @@ form { margin-top: 6px; }
   align-items: end;
   gap: 8px 24px;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line-dark);
 }
 .results__title { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 7vw, 84px); line-height: 0.95; }
-.results__sub { grid-column: 1; color: var(--ink-2); font-size: 15px; }
+.results__sub { grid-column: 1; color: var(--on-dark-2); font-size: 15px; }
 .results__actions { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
 .notice {
   margin-top: 20px;
@@ -589,7 +602,7 @@ form { margin-top: 6px; }
 .gift__link:hover { background: var(--red); }
 .gift__checked { font-size: 12px; color: var(--ink-3); }
 
-.more { margin-top: 32px; border-top: 1px solid var(--line); }
+.more { margin-top: 32px; border-top: 1px solid var(--line-dark); }
 .more summary {
   cursor: pointer;
   padding: 16px 0;
@@ -598,7 +611,7 @@ form { margin-top: 6px; }
   list-style: none;
 }
 .more summary::-webkit-details-marker { display: none; }
-.more summary::before { content: '+ '; color: var(--red); }
+.more summary::before { content: '+ '; color: var(--red-bright); }
 .more[open] summary::before { content: '– '; }
 .more__list { list-style: none; margin: 0; padding: 0; columns: 2 380px; column-gap: 40px; }
 .more__list li {
@@ -607,23 +620,23 @@ form { margin-top: 6px; }
   grid-template-columns: 1fr auto;
   gap: 2px 12px;
   padding: 10px 0;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line-dark);
   font-size: 14.5px;
 }
 .more__list a { font-weight: 500; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .more__list .m-price { font-family: var(--serif); font-size: 20px; }
-.more__list .m-meta { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-3); }
+.more__list .m-meta { grid-column: 1 / -1; font-size: 12.5px; color: var(--on-dark-2); }
 
 .coverage {
   margin-top: 36px;
   padding: 18px 0 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-dark);
   font-size: 13.5px;
-  color: var(--ink-2);
+  color: var(--on-dark-2);
   display: grid;
   gap: 6px;
 }
-.coverage strong { font-weight: 600; color: var(--ink); }
+.coverage strong { font-weight: 600; color: var(--on-dark); }
 
 .empty {
   margin-top: 28px;
@@ -639,9 +652,9 @@ form { margin-top: 6px; }
   max-width: 1240px;
   margin: clamp(48px, 8vw, 96px) auto 0;
   padding: 24px var(--gutter) 40px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-dark);
   font-size: 13px;
-  color: var(--ink-3);
+  color: var(--on-dark-2);
   display: grid;
   gap: 4px;
 }
@@ -649,9 +662,12 @@ form { margin-top: 6px; }
 /* ---------- responsive ---------- */
 @media (max-width: 920px) {
   .stage { grid-template-columns: 1fr; }
-  .scene { position: relative; top: 0; }
-  .scene__arch { padding-top: 26px; }
-  .machine { max-height: 300px; }
+  /* the gift machine opens the page on phones and tablets, above the questions */
+  .scene { position: relative; top: 0; order: -1; padding: 12px; }
+  .scene__arch { padding: 22px 10px 10px; }
+  .machine { max-height: 240px; }
+  .scene__status { min-height: 0; font-size: 19px; margin-top: 2px; }
+  .scene__caption { margin-top: 10px; }
 }
 @media (max-width: 600px) {
   .postmark { width: 78px; right: 12px; top: 8px; opacity: 0.4; }
