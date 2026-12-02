@@ -9,14 +9,19 @@ const summary = $('#summary');
 const scene = $('#scene');
 const status = $('#scene-status');
 const results = $('#results');
-const budgetInput = $('#budget');
-const budgetRange = $('#budget-range');
+const minInput = $('#budget-min');
+const maxInput = $('#budget-max');
+const minRange = $('#range-min');
+const maxRange = $('#range-max');
+const range2 = $('#range2');
 const stampValue = $('#stamp-value');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+const PAGE = 6; // cards added per "Show more" click
+
 const LABELS = {
   relationship: { colleague: 'A colleague', friend: 'A friend', family: 'A family member' },
-  moods: { funny: 'Funny', beautiful: 'Beautiful', unexpected: 'Unexpected', cosy: 'Cosy & sensory' },
+  moods: { funny: 'Funny', aesthetic: 'Aesthetic', cosy: 'Cosy', play: 'Play', christmas: 'Christmas' },
   recipient: { woman: 'A woman', man: 'A man', kid: 'A kid', anyone: 'Anyone' },
 };
 const WAIT_LINES = [
@@ -29,6 +34,8 @@ const WAIT_LINES = [
 
 const euro = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' });
 const fmtEuro = (n) => euro.format(n).replace(',00', ',–').replace(/\s/g, ' ');
+const shortEuro = (n) => (Number.isInteger(n) ? `€${n}` : fmtEuro(n));
+const fmtRange = (a, b) => `${shortEuro(a)}–${shortEuro(b)}`;
 const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
 const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' });
 function checkedLabel(iso) {
@@ -38,34 +45,37 @@ function checkedLabel(iso) {
   return `Offer checked ${sameDay ? 'today' : dayFmt.format(d)} at ${timeFmt.format(d)}`;
 }
 
-// ---------- budget: number field, steppers, slider and the stamp stay in sync ----------
-function setBudget(v, { fromRange = false } = {}) {
-  const n = Number(String(v).replace(',', '.'));
-  if (!Number.isFinite(n)) return;
-  const clamped = Math.min(100, Math.max(10, n));
-  if (!fromRange) budgetRange.value = Math.round(clamped);
-  stampValue.textContent = `€${Math.round(clamped)}`;
+// ---------- budget range: two fields, one two-thumb slider and the stamp stay in sync ----------
+const toNum = (v) => Number(String(v).replace(',', '.'));
+const GAP = 5; // the range is always at least €5 wide
+function paintRange() {
+  range2.style.setProperty('--a', `${minRange.value}%`);
+  range2.style.setProperty('--b', `${maxRange.value}%`);
+  stampValue.textContent = `€${Math.round(toNum(minInput.value) || 0)}–${Math.round(toNum(maxInput.value) || 0)}`;
 }
-budgetInput.addEventListener('input', () => setBudget(budgetInput.value));
-budgetInput.addEventListener('blur', () => {
-  const n = Number(String(budgetInput.value).replace(',', '.'));
-  if (Number.isFinite(n) && budgetInput.value !== '') budgetInput.value = Math.min(100, Math.max(10, Math.round(n * 100) / 100));
-  setBudget(budgetInput.value);
-});
-budgetRange.addEventListener('input', () => {
-  budgetInput.value = budgetRange.value;
-  setBudget(budgetRange.value, { fromRange: true });
+minRange.addEventListener('input', () => {
+  if (+minRange.value > +maxRange.value - GAP) minRange.value = +maxRange.value - GAP;
+  minInput.value = minRange.value;
   $('#budget-error').hidden = true;
+  paintRange();
 });
-$$('.budget__step').forEach((b) =>
-  b.addEventListener('click', () => {
-    const cur = Number(String(budgetInput.value).replace(',', '.')) || 25;
-    const next = Math.min(100, Math.max(10, Math.round(cur + Number(b.dataset.step))));
-    budgetInput.value = next;
-    setBudget(next);
+maxRange.addEventListener('input', () => {
+  if (+maxRange.value < +minRange.value + GAP) maxRange.value = +minRange.value + GAP;
+  if (+maxRange.value < 10) maxRange.value = 10;
+  maxInput.value = maxRange.value;
+  $('#budget-error').hidden = true;
+  paintRange();
+});
+for (const [input, range] of [[minInput, minRange], [maxInput, maxRange]]) {
+  input.addEventListener('input', () => {
+    const n = toNum(input.value);
+    if (Number.isFinite(n)) range.value = Math.min(100, Math.max(0, Math.round(n)));
     $('#budget-error').hidden = true;
-  })
-);
+    paintRange();
+  });
+}
+paintRange();
+
 $$('input[name="moods"]').forEach((i) => i.addEventListener('change', () => ($('#moods-error').hidden = true)));
 
 // ---------- answers ----------
@@ -75,14 +85,16 @@ function readAnswers() {
     relationship: fd.get('relationship'),
     moods: fd.getAll('moods'),
     recipient: fd.get('recipient') || 'anyone',
-    budget: Number(String(fd.get('budget')).replace(',', '.')),
+    budgetMin: toNum(fd.get('budgetMin')),
+    budgetMax: toNum(fd.get('budgetMax')),
   };
 }
 function validate(a) {
   let ok = true;
   $('#moods-error').hidden = a.moods.length > 0;
   if (!a.moods.length) ok = false;
-  const budgetOk = Number.isFinite(a.budget) && a.budget >= 10 && a.budget <= 100;
+  const budgetOk =
+    Number.isFinite(a.budgetMin) && Number.isFinite(a.budgetMax) && a.budgetMin >= 0 && a.budgetMax <= 100 && a.budgetMax >= 10 && a.budgetMax - a.budgetMin >= GAP;
   $('#budget-error').hidden = budgetOk;
   if (!budgetOk) ok = false;
   return ok;
@@ -94,7 +106,7 @@ function showSummary(a) {
     ['For', LABELS.relationship[a.relationship]],
     ['Kind', a.moods.map((m) => LABELS.moods[m]).join(' + ')],
     ['Suits', LABELS.recipient[a.recipient]],
-    ['Budget', `Up to ${fmtEuro(a.budget)}`],
+    ['Budget', fmtRange(a.budgetMin, a.budgetMax)],
   ];
   for (const [k, v] of rows) {
     const dt = document.createElement('dt');
@@ -145,9 +157,9 @@ function stopMachine(line, { deliver = false } = {}) {
 // ---------- rendering ----------
 const PLACEHOLDER = `<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="14" y="30" width="52" height="38"/><rect x="10" y="22" width="60" height="10"/><path d="M40 22v46M40 22c-8-14-20-8-10 0M40 22c8-14 20-8 10 0"/></g></svg>`;
 
-function giftCard(card, index) {
+function giftCard(card, index, { numbered = false } = {}) {
   const li = $('#gift-tpl').content.firstElementChild.cloneNode(true);
-  li.style.setProperty('--i', index);
+  li.style.setProperty('--i', index % PAGE);
   const img = $('.gift__img', li);
   if (card.image) {
     const el = document.createElement('img');
@@ -158,7 +170,7 @@ function giftCard(card, index) {
     el.onerror = () => (img.innerHTML = PLACEHOLDER);
     img.append(el);
   } else img.innerHTML = PLACEHOLDER;
-  $('.gift__no', li).textContent = card.reason ? String(index + 1) : '';
+  $('.gift__no', li).textContent = numbered ? String(index + 1) : '';
   const shop = $('.gift__shop', li);
   shop.textContent = card.retailerName;
   if (card.amsterdamShop) {
@@ -186,22 +198,25 @@ function giftCard(card, index) {
   return li;
 }
 
-function moreRow(card) {
-  const li = document.createElement('li');
-  const a = document.createElement('a');
-  a.href = card.url;
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.textContent = card.name;
-  const p = document.createElement('span');
-  p.className = 'm-price';
-  p.textContent = fmtEuro(card.price);
-  const m = document.createElement('span');
-  m.className = 'm-meta';
-  m.textContent = `${card.retailerName} · ${card.availability === 'in_stock' ? 'In stock online' : 'Check availability'} · ${checkedLabel(card.checkedAt)}`;
-  li.append(a, p, m);
-  return li;
+// "Show more": the rest of the verified gifts arrive in pages of six, as full photo cards.
+let moreQueue = [];
+let moreTarget = null;
+const moreBtn = $('#show-more');
+function updateMoreButton() {
+  moreBtn.hidden = moreQueue.length === 0;
+  const n = Math.min(PAGE, moreQueue.length);
+  moreBtn.textContent = `Show ${n} more ${n === 1 ? 'gift' : 'gifts'} (${moreQueue.length} left)`;
 }
+function showMore() {
+  if (moreTarget === $('#gifts-more')) {
+    $('#more-title').hidden = false;
+    moreTarget.hidden = false;
+  }
+  const start = moreTarget.children.length;
+  moreQueue.splice(0, PAGE).forEach((c, i) => moreTarget.append(giftCard(c, start + i)));
+  updateMoreButton();
+}
+moreBtn.addEventListener('click', showMore);
 
 function renderCoverage(cov) {
   const box = $('#coverage');
@@ -216,72 +231,81 @@ function renderCoverage(cov) {
     p.append(s, text);
     box.append(p);
   };
-  if (searched.length)
-    line('Searched live:', searched.map((c) => `${c.name} (${c.eligible} in budget)`).join(' · '));
+  if (searched.length) line('Searched live:', searched.map((c) => `${c.name} (${c.eligible} in budget)`).join(' · '));
   if (failed.length) line('Couldn’t reach this time:', failed.map((c) => `${c.name}${c.message ? ` — ${c.message}` : ''}`).join(' · '));
   if (skipped.length) line('Not searched:', skipped.map((c) => `${c.name} — ${c.message}`).join(' · '));
 }
 
+function emptyBox(html) {
+  const box = document.createElement('div');
+  box.className = 'empty';
+  box.innerHTML = html;
+  const b = document.createElement('button');
+  b.className = 'link-btn';
+  b.dataset.edit = '';
+  b.textContent = 'Edit answers';
+  box.append(b);
+  return box;
+}
+
 function render(data, answers) {
   const gifts = $('#gifts');
-  const more = $('#more');
   const notice = $('#results-notice');
   gifts.replaceChildren();
-  $('#more-list').replaceChildren();
-  more.hidden = true;
+  $('#gifts-more').replaceChildren();
+  $('#gifts-more').hidden = true;
+  $('#more-title').hidden = true;
+  moreQueue = [];
   notice.hidden = true;
   notice.className = 'notice';
-  results.querySelector('.empty')?.remove();
+  results.querySelectorAll('.empty, .notice--demo').forEach((e) => e.remove());
 
   const title = $('#results-title');
   const sub = $('#results-sub');
   const forWhom = LABELS.relationship[answers.relationship].toLowerCase();
-  const n = data.picks.length;
+  const range = fmtRange(answers.budgetMin, answers.budgetMax);
+  const widen = 'Try a wider budget or add another kind of gift.';
 
   if (data.status === 'error' || data.status === 'empty') {
     title.textContent = data.status === 'error' ? 'The shops didn’t answer.' : 'Nothing fit this time.';
     sub.textContent = '';
-    const box = document.createElement('div');
-    box.className = 'empty';
-    box.innerHTML =
-      data.status === 'error'
-        ? '<p>None of the gift shops could be reached just now, so there is nothing I can vouch for. Try again in a minute.</p>'
-        : `<p>I searched the shops below but found nothing in stock under ${fmtEuro(answers.budget)} that fits. A higher budget or one more kind of gift usually helps.</p>`;
-    const b = document.createElement('button');
-    b.className = 'link-btn';
-    b.dataset.edit = '';
-    b.textContent = 'Edit answers';
-    box.append(b);
-    gifts.after(box);
+    gifts.after(
+      emptyBox(
+        data.status === 'error'
+          ? '<p>None of the gift shops could be reached just now, so there is nothing I can vouch for. Try again in a minute.</p>'
+          : `<p>I searched the shops below but found nothing special in stock between ${range}. ${widen}</p>`
+      )
+    );
+    updateMoreButton();
     renderCoverage(data.coverage);
     return;
   }
 
   if (data.ranking.status === 'ranked') {
+    const n = data.picks.length;
     title.textContent = n === 1 ? 'I found it!' : 'I’d wrap these.';
     sub.textContent =
-      n < 5
-        ? `Only ${n} ${n === 1 ? 'gift fits' : 'gifts fit'} everything for ${forWhom}, up to ${fmtEuro(answers.budget)}. Edit your answers to widen the search.`
-        : `${n} gifts for ${forWhom}, up to ${fmtEuro(answers.budget)} each.`;
-    data.picks.forEach((c, i) => gifts.append(giftCard(c, i)));
-    if (data.others.length) {
-      more.hidden = false;
-      $('#more-summary').textContent = `More verified gifts in budget (${data.others.length})`;
-      data.others.forEach((c) => $('#more-list').append(moreRow(c)));
-    }
+      n < 3
+        ? `Only ${n} ${n === 1 ? 'gift' : 'gifts'} made the cut for ${forWhom}, ${range}. ${widen}`
+        : n < 5
+          ? `${n} gifts that really made the cut for ${forWhom}, ${range}.`
+          : `${n} gifts for ${forWhom}, ${range}.`;
+    data.picks.forEach((c, i) => gifts.append(giftCard(c, i, { numbered: true })));
+    moreQueue = [...data.others];
+    moreTarget = $('#gifts-more');
   } else {
-    // ranking unavailable: let people browse every verified gift
+    // ranking unavailable: browse every verified gift, six at a time
     const all = data.others;
     title.textContent = 'Verified gifts to browse.';
-    sub.textContent = `${all.length} ${all.length === 1 ? 'gift' : 'gifts'} in stock or orderable, up to ${fmtEuro(answers.budget)}.`;
+    sub.textContent =
+      all.length < 3
+        ? `Only ${all.length} ${all.length === 1 ? 'gift' : 'gifts'} in stock between ${range}. ${widen}`
+        : `${all.length} gifts in stock or orderable, ${range}.`;
     notice.textContent = data.ranking.message;
     notice.hidden = false;
-    all.slice(0, 12).forEach((c, i) => gifts.append(giftCard(c, i)));
-    if (all.length > 12) {
-      more.hidden = false;
-      $('#more-summary').textContent = `${all.length - 12} more verified gifts`;
-      all.slice(12).forEach((c) => $('#more-list').append(moreRow(c)));
-    }
+    all.slice(0, PAGE).forEach((c, i) => gifts.append(giftCard(c, i)));
+    moreQueue = all.slice(PAGE);
+    moreTarget = gifts;
   }
   if (data.demoData) {
     const d = document.createElement('p');
@@ -289,6 +313,7 @@ function render(data, answers) {
     d.textContent = 'Demo data: these products are local fixtures, not live shop results.';
     $('.results__head').after(d);
   }
+  updateMoreButton();
   renderCoverage(data.coverage);
 }
 
@@ -298,10 +323,9 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const answers = readAnswers();
   if (!validate(answers)) {
-    (answers.moods.length ? budgetInput : form.querySelector('input[name="moods"]')).focus();
+    (answers.moods.length ? minInput : form.querySelector('input[name="moods"]')).focus();
     return;
   }
-  setBudget(answers.budget);
   showSummary(answers);
   results.hidden = true;
   startMachine();

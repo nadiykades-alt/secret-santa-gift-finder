@@ -42,7 +42,7 @@
       <div class="stamp stamp--budget perf" aria-hidden="true">
         <div class="stamp__inner">
           <svg viewBox="0 0 40 40" class="stamp__star"><use href="#star8" /></svg>
-          <span class="stamp__value" id="stamp-value">€25</span>
+          <span class="stamp__value" id="stamp-value">€15–35</span>
         </div>
       </div>
 
@@ -62,10 +62,11 @@
           <legend><span class="q__no">No. 2</span> What kind of gift would you like?</legend>
           <p class="q__hint" id="moods-hint">Choose one or more.</p>
           <div class="chips chips--multi">
-            <label class="chip"><input type="checkbox" name="moods" value="funny" checked /><span>Funny</span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="beautiful" /><span>Beautiful</span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="unexpected" checked /><span>Unexpected</span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="cosy" /><span>Cosy &amp; sensory</span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="funny" checked /><span><b>Funny</b><small>makes them laugh</small></span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="aesthetic" checked /><span><b>Aesthetic</b><small>beautiful shapes, deep colours</small></span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="cosy" /><span><b>Cosy</b><small>little luxuries &amp; care</small></span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="play" /><span><b>Play</b><small>games &amp; clever gadgets</small></span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="christmas" /><span><b>Christmas</b><small>decorations with a twist</small></span></label>
           </div>
           <p class="q__error" id="moods-error" role="alert" hidden>Pick at least one kind of gift.</p>
         </fieldset>
@@ -81,18 +82,26 @@
         </fieldset>
 
         <fieldset class="q q--budget" aria-describedby="budget-hint budget-error">
-          <legend><span class="q__no">No. 4</span> What’s your maximum budget?</legend>
+          <legend><span class="q__no">No. 4</span> What’s your budget?</legend>
           <div class="budget">
-            <button type="button" class="budget__step" data-step="-5" aria-label="Lower budget by 5 euro">−</button>
             <label class="budget__field">
+              <span class="budget__label">From</span>
               <span class="budget__euro" aria-hidden="true">€</span>
-              <input id="budget" name="budget" type="number" inputmode="decimal" min="10" max="100" step="1" value="25" aria-label="Maximum budget in euro" />
+              <input id="budget-min" name="budgetMin" type="number" inputmode="decimal" min="0" max="95" step="1" value="15" aria-label="Lowest price in euro" />
             </label>
-            <button type="button" class="budget__step" data-step="5" aria-label="Raise budget by 5 euro">+</button>
-            <input id="budget-range" class="budget__range" type="range" min="10" max="100" step="1" value="25" aria-hidden="true" tabindex="-1" />
+            <span class="budget__dash" aria-hidden="true">–</span>
+            <label class="budget__field">
+              <span class="budget__label">To</span>
+              <span class="budget__euro" aria-hidden="true">€</span>
+              <input id="budget-max" name="budgetMax" type="number" inputmode="decimal" min="10" max="100" step="1" value="35" aria-label="Highest price in euro" />
+            </label>
+            <div class="range2" id="range2" aria-hidden="true">
+              <input id="range-min" type="range" min="0" max="100" step="1" value="15" tabindex="-1" />
+              <input id="range-max" type="range" min="0" max="100" step="1" value="35" tabindex="-1" />
+            </div>
           </div>
-          <p class="q__hint" id="budget-hint">€10 to €100. Product price, excluding delivery.</p>
-          <p class="q__error" id="budget-error" role="alert" hidden>Choose an amount between €10 and €100.</p>
+          <p class="q__hint" id="budget-hint">€0 to €100. Product price, excluding delivery.</p>
+          <p class="q__error" id="budget-error" role="alert" hidden>Choose a range between €0 and €100, at least €5 wide.</p>
         </fieldset>
 
         <button class="cta" type="submit"><span>Find my gifts</span>
@@ -304,10 +313,9 @@
     </header>
     <p class="notice" id="results-notice" hidden></p>
     <ol class="gifts" id="gifts"></ol>
-    <details class="more" id="more" hidden>
-      <summary id="more-summary"></summary>
-      <ul class="more__list" id="more-list"></ul>
-    </details>
+    <h3 class="more-title" id="more-title" hidden>More gifts in your budget</h3>
+    <ol class="gifts gifts--more" id="gifts-more" hidden></ol>
+    <div class="more-wrap"><button type="button" class="link-btn more-btn" id="show-more" hidden></button></div>
     <div class="coverage" id="coverage"></div>
   </section>
 
