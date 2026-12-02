@@ -133,15 +133,6 @@ function answered(n) {
 }
 
 function paintStepper() {
-  $$('.dot').forEach((b) => {
-    const k = +b.dataset.go;
-    b.classList.toggle('is-current', k === current);
-    b.classList.toggle('is-todo', k > reached);
-    b.disabled = k > reached || k === current;
-    if (k === current) b.setAttribute('aria-current', 'step');
-    else b.removeAttribute('aria-current');
-  });
-  $('#track').style.setProperty('--p', (current - 1) / (STEPS - 1));
   $('#prev span').textContent = current === 1 ? 'Start' : 'Back';
   $('#next').hidden = current === STEPS;
   $('#next').disabled = !answered(current);
@@ -177,7 +168,6 @@ $('#next').addEventListener('click', () => {
   if (!answered(current)) return;
   goTo(current + 1);
 });
-$$('.dot').forEach((b) => b.addEventListener('click', () => goTo(+b.dataset.go)));
 
 // single-answer questions move on by themselves after a click or tap (not while arrowing through options)
 let pointerAt = 0;
@@ -204,9 +194,11 @@ form.addEventListener('keydown', (e) => {
 // ---------- budget: two fields and a two-thumb slider stay in sync ----------
 const toNum = (v) => Number(String(v).replace(',', '.'));
 const GAP = 5; // the range is always at least €5 wide
+const FLOOR = 10; // nothing under €10 is a proper present
 function paintRange() {
-  range2.style.setProperty('--a', `${minRange.value}%`);
-  range2.style.setProperty('--b', `${maxRange.value}%`);
+  const pct = (v) => `${((v - FLOOR) / (100 - FLOOR)) * 100}%`;
+  range2.style.setProperty('--a', pct(minRange.value));
+  range2.style.setProperty('--b', pct(maxRange.value));
 }
 minRange.addEventListener('input', () => {
   if (+minRange.value > +maxRange.value - GAP) minRange.value = +maxRange.value - GAP;
@@ -216,7 +208,7 @@ minRange.addEventListener('input', () => {
 });
 maxRange.addEventListener('input', () => {
   if (+maxRange.value < +minRange.value + GAP) maxRange.value = +minRange.value + GAP;
-  if (+maxRange.value < 10) maxRange.value = 10;
+  if (+maxRange.value < FLOOR + GAP) maxRange.value = FLOOR + GAP;
   maxInput.value = maxRange.value;
   $('#budget-error').hidden = true;
   paintRange();
@@ -224,7 +216,7 @@ maxRange.addEventListener('input', () => {
 for (const [input, range] of [[minInput, minRange], [maxInput, maxRange]]) {
   input.addEventListener('input', () => {
     const n = toNum(input.value);
-    if (Number.isFinite(n)) range.value = Math.min(100, Math.max(0, Math.round(n)));
+    if (Number.isFinite(n)) range.value = Math.min(100, Math.max(FLOOR, Math.round(n)));
     $('#budget-error').hidden = true;
     paintRange();
   });
@@ -243,7 +235,7 @@ function readAnswers() {
   };
 }
 function budgetOk(a) {
-  return Number.isFinite(a.budgetMin) && Number.isFinite(a.budgetMax) && a.budgetMin >= 0 && a.budgetMax <= 100 && a.budgetMax >= 10 && a.budgetMax - a.budgetMin >= GAP;
+  return Number.isFinite(a.budgetMin) && Number.isFinite(a.budgetMax) && a.budgetMin >= FLOOR && a.budgetMax <= 100 && a.budgetMax - a.budgetMin >= GAP;
 }
 
 // ---------- searching screen ----------

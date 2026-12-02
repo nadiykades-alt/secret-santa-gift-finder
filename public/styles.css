@@ -84,7 +84,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: .5em;
   background: transparent; border: 2px solid var(--line); color: var(--ice-2);
-  padding: 10px 22px; font-size: clamp(14px, 1vw, 18px);
+  padding: 10px 22px; font-size: clamp(14px, 1vw, 18px); border-radius: 999px;
   transition: background .2s, color .2s, border-color .2s;
 }
 .ghost:hover { background: rgba(198, 212, 245, .1); border-color: var(--ice-2); }
@@ -243,13 +243,14 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .chip { position: relative; }
 .chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
 .chip span {
-  display: block;
+  display: flex; align-items: center; gap: .5em;
   border: 2px solid var(--line);
   padding: clamp(10px, .83vw, 16px) clamp(20px, 2.1vw, 40px);
   color: var(--ice-2);
   white-space: nowrap;
   transition: background .2s, color .2s, border-color .2s, transform .2s var(--ease);
 }
+.chip__i { width: 1.1em; height: 1.1em; opacity: .85; }
 .chip:hover span { border-color: var(--ice-2); background: rgba(198, 212, 245, .08); }
 .chip input:checked + span { background: var(--ice-2); border-color: var(--ice-2); color: var(--ink); }
 .chip input:focus-visible + span { outline: 2px solid var(--ice-2); outline-offset: 4px; }
@@ -371,6 +372,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .gift {
   --r: -1.2deg;
   background: #dce5f7; color: var(--ink);
+  border: 3px solid #9e1426;
   padding: 14px 14px 22px;
   box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .25);
   transform: rotate(var(--r));
@@ -381,9 +383,10 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .gift:nth-child(3n+2) { --r: 1deg; }
 .gift:nth-child(3n) { --r: -.4deg; }
 .gift:hover { transform: rotate(0) translateY(-6px); box-shadow: 0 28px 50px -20px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .25); }
-.gift__photo { position: relative; aspect-ratio: 1; background: #fff; }
+.gift__photo { position: relative; aspect-ratio: 1; background: #cdd9f1; }
 .gift__img { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; color: #9aa6bd; }
-.gift__img img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+/* most shop photos are packshots on white: multiply melts the white into the blue, so the object sits on the card */
+.gift__img img { width: 100%; height: 100%; object-fit: contain; object-position: center; padding: 14px; mix-blend-mode: multiply; }
 .gift__img svg { width: 40%; }
 .gift__no:empty { display: none; }
 .gift__no {
@@ -408,7 +411,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .gift__avail--check { color: #8a5a12; }
 .gift__link {
   display: inline-flex; align-items: center; justify-content: center; gap: .4em;
-  margin-top: 6px; padding: 11px 16px;
+  margin-top: 6px; padding: 12px 18px; border-radius: 999px;
   background: var(--navy); color: var(--ice-2); text-decoration: none; font-size: 15px;
   transition: background .2s;
 }
