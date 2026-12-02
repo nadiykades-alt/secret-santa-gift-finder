@@ -74,11 +74,11 @@
             <label class="chip"><input type="checkbox" name="moods" value="funny" /><span><svg class="i chip__i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.7 2.4 2.5 4 2.5s3-.8 4-2.5M9 9.5h.01M15 9.5h.01"/></svg>Funny</span></label>
             <label class="chip"><input type="checkbox" name="moods" value="aesthetic" /><span><svg class="i chip__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v3c-3 1.5-4 4-4 7 0 4 2.7 8 6 8s6-4 6-8c0-3-1-5.5-4-7V3"/></svg>Aesthetic</span></label>
             <label class="chip"><input type="checkbox" name="moods" value="cosy" /><span><svg class="i chip__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4"/></svg>Cozy</span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="play" /><span><svg class="i chip__i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg>Play</span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="creative" /><span><svg class="i chip__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.6-2.1-.5-1.3.4-2.4 1.7-2.4H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>Creative</span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="interior" /><span><svg class="i chip__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l3 8H5z"/><path d="M12 11v8M8 21h8"/></svg>Interior</span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="fun" /><span><svg class="i chip__i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg>Fun</span></label>
             <label class="chip"><input type="checkbox" name="moods" value="christmas" /><span><svg class="i chip__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 6h-2.5l4 5.5H15l4 5.5H5l4-5.5H6.5l4-5.5H8z"/><path d="M12 20v2"/></svg>Christmas</span></label>
           </div>
-          <p class="step__note" id="mood-note" aria-live="polite">Funny makes them laugh. Aesthetic is beautiful shapes and deep colours. Cozy is little luxuries. Play is games and clever gadgets. Creative is kits and workshops to make things. Christmas is decorations with a twist.</p>
+          <p class="step__note" id="mood-note" aria-live="polite">Funny makes them laugh. Aesthetic is beautiful shapes and deep colours. Cozy is little luxuries. Interior gifts include distinctive lighting, décor and tableware. Fun is games, creative kits and playful gadgets. Christmas is decorations with a twist.</p>
         </div>
         <figure class="art art--polaroids" aria-hidden="true"><img src="/img/polaroids.png" alt="" /></figure>
       </section>
@@ -169,7 +169,7 @@
         </header>
 
         <ol class="gifts" id="gifts"></ol>
-        <h3 class="display more-title" id="more-title" hidden>More verified gifts</h3>
+        <h3 class="display more-title" id="more-title" hidden>More checked gifts</h3>
         <ol class="gifts gifts--more" id="gifts-more" hidden></ol>
         <div class="more-wrap"><button class="ghost ghost--wide" type="button" id="show-more" hidden></button></div>
 
@@ -190,11 +190,12 @@
       <div class="gift__body">
         <p class="gift__shop"></p>
         <h3 class="gift__name"></h3>
-        <p class="gift__why" hidden><span class="gift__why-label">The detail</span> <span class="gift__why-text"></span></p>
+        <p class="gift__why" hidden><span class="gift__why-label">Why chosen</span> <span class="gift__why-text"></span></p>
         <div class="gift__meta">
           <span class="gift__price"></span>
           <span class="gift__avail"></span>
         </div>
+        <p class="gift__how"></p>
         <a class="gift__link" target="_blank" rel="noopener"></a>
         <p class="gift__checked"></p>
       </div>
