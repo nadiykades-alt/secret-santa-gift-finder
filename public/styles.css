@@ -489,3 +489,4 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+.gift__how { margin: 0; font-size: 13px; line-height: 1.4; color: #2b405a; }
