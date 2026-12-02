@@ -1,6 +1,7 @@
 // Background music: "Silent Night" (Gruber, 1818 — public domain), played as a soft music box
 // synthesised in the browser with Web Audio. No audio files, nothing to license.
-// Off by default; the note button in the corner turns it on and off. The choice is remembered.
+// On by default (it starts with the first click or tap, as browsers require); the note button
+// in the corner turns it off and on. The choice is remembered.
 
 const btn = document.getElementById('music');
 const KEY = 'giftfinder.music';
@@ -111,21 +112,24 @@ function setUi(on) {
   btn.setAttribute('aria-label', on ? 'Turn music off' : 'Play Christmas music');
 }
 
+let wanted = true;
+try { wanted = localStorage.getItem(KEY) !== 'off'; } catch {}
+setUi(wanted);
+
 btn.addEventListener('click', () => {
-  const on = !playing;
-  on ? play() : stop();
-  setUi(on);
-  try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {}
+  wanted = btn.getAttribute('aria-pressed') !== 'true';
+  wanted ? play() : stop();
+  setUi(wanted);
+  try { localStorage.setItem(KEY, wanted ? 'on' : 'off'); } catch {}
 });
 
-// Browsers only allow sound after a user gesture: if music was on last time,
-// start it on the first click anywhere (e.g. "Find the Gift").
-let wanted = false;
-try { wanted = localStorage.getItem(KEY) === 'on'; } catch {}
-if (wanted) {
-  const first = (e) => {
-    if (e.target.closest('#music')) return;
-    if (!playing) { play(); setUi(true); }
-  };
-  document.addEventListener('pointerdown', first, { once: true, capture: true });
-}
+// Browsers only allow sound after a user gesture, so music that is "on" starts
+// with the first click, tap or key press anywhere on the page.
+const first = (e) => {
+  if (e.target.closest?.('#music')) return;
+  removeEventListener('pointerdown', first, true);
+  removeEventListener('keydown', first, true);
+  if (wanted && !playing) play();
+};
+addEventListener('pointerdown', first, true);
+addEventListener('keydown', first, true);

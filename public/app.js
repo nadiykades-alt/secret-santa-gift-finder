@@ -142,7 +142,7 @@ function paintStepper() {
     else b.removeAttribute('aria-current');
   });
   $('#track').style.setProperty('--p', (current - 1) / (STEPS - 1));
-  $('#prev').disabled = current === 1;
+  $('#prev span').textContent = current === 1 ? 'Start' : 'Back';
   $('#next').hidden = current === STEPS;
   $('#next').disabled = !answered(current);
 }
@@ -163,6 +163,7 @@ async function goTo(n, { first = false } = {}) {
   reached = Math.max(reached, n);
   const el = stepEl(n);
   $('.step__text', el).append(stepper);
+  $('.step__text', el).prepend($('#prev'));
   void el.offsetWidth;
   el.classList.add('is-in');
   $('#step-error').hidden = true;
@@ -171,7 +172,7 @@ async function goTo(n, { first = false } = {}) {
   $('.step__q', el).focus({ preventScroll: true });
 }
 
-$('#prev').addEventListener('click', () => goTo(current - 1));
+$('#prev').addEventListener('click', () => (current === 1 ? $('#brand').click() : goTo(current - 1)));
 $('#next').addEventListener('click', () => {
   if (!answered(current)) return;
   goTo(current + 1);
@@ -306,7 +307,7 @@ function giftCard(card, index, { numbered = false } = {}) {
   const a = $('.gift__link', li);
   a.href = card.url;
   a.innerHTML = `<span></span>${EXT}`;
-  a.firstChild.textContent = `View at ${card.retailerName}`;
+  a.firstChild.textContent = 'View on website';
   a.setAttribute('aria-label', `View ${card.name} at ${card.retailerName} (opens in a new tab)`);
   $('.gift__checked', li).textContent = checkedLabel(card.checkedAt);
   return li;
@@ -349,9 +350,9 @@ function renderCoverage(cov) {
     p.append(s, text);
     box.append(p);
   };
-  if (searched.length) line('Searched live:', searched.map((c) => `${c.name} (${c.eligible} in budget)`).join(' · '));
-  if (failed.length) line('Couldn’t reach this time:', failed.map((c) => `${c.name}${c.message ? ` — ${c.message}` : ''}`).join(' · '));
-  if (skipped.length) line('Not searched:', skipped.map((c) => `${c.name} — ${c.message}`).join(' · '));
+  if (searched.length) line('Searched live:', searched.map((c) => `${c.name} (${c.eligible} in budget)`).join(' | '));
+  if (failed.length) line('Couldn’t reach this time:', failed.map((c) => `${c.name}${c.message ? ` — ${c.message}` : ''}`).join(' | '));
+  if (skipped.length) line('Not searched:', skipped.map((c) => `${c.name} — ${c.message}`).join(' | '));
 }
 
 function emptyBox(html) {
@@ -382,7 +383,7 @@ function render(data, answers) {
   const forWhom = LABELS.relationship[answers.relationship].toLowerCase();
   const range = fmtRange(answers.budgetMin, answers.budgetMax);
   const widen = 'Try a wider budget or add another kind of gift.';
-  $('#results-kicker').textContent = `${answers.moods.map((m) => LABELS.moods[m]).join(' · ')} · ${range}`;
+  $('#results-kicker').textContent = `${answers.moods.map((m) => LABELS.moods[m]).join(' | ')} | ${range}`;
 
   if (data.status === 'error' || data.status === 'empty') {
     title.textContent = data.status === 'error' ? 'The shops didn’t answer.' : 'Nothing fit this time.';

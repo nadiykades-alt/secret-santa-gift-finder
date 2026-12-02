@@ -37,23 +37,23 @@ async function load(id) {
   document.querySelectorAll('#list a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.id === id));
   const t = await (await fetch('/api/traces/' + id)).json();
   const shops = Object.entries(t.shops);
-  let h = `<h2>1 · Input <small>${esc(t.startedAt)} · ${t.timings?.totalMs ?? t.timings?.searchMs ?? '?'} ms</small></h2>${json(t.input)}`;
+  let h = `<h2>1 | Input <small>${esc(t.startedAt)} | ${t.timings?.totalMs ?? t.timings?.searchMs ?? '?'} ms</small></h2>${json(t.input)}`;
   if (t.test && Object.keys(t.test).length) h += `<p class="bad">Test flags: ${esc(JSON.stringify(t.test))}</p>`;
-  h += `<h2>2 · Search ideas <small>moods → queries</small></h2><table><tr><th>mood</th><th>English</th><th>Dutch</th></tr>${t.ideas.map((i) => `<tr><td>${esc(i.mood)}</td><td>${esc(i.en)}</td><td>${esc(i.nl)}</td></tr>`).join('')}</table>`;
-  h += `<h2>3 · Shops queried <small>concurrently</small></h2><table><tr><th>shop</th><th>status</th><th>queries (HTTP · results)</th><th>found</th><th>verified in budget</th><th>rejected</th></tr>`;
-  for (const [, s] of shops) h += `<tr><td>${esc(s.name)}<br><small>${esc(s.route)}</small></td><td class="${s.status === 'searched' ? 'ok' : 'bad'}">${esc(s.status)} ${esc(s.message || '')}</td><td>${s.queries.map((q) => `“${esc(q.q)}” · ${esc(q.status ?? q.error)} · ${esc(q.results ?? '–')}`).join('<br>')}</td><td>${s.discovered}</td><td>${s.verified.length}</td><td>${s.rejected.length}</td></tr>`;
+  h += `<h2>2 | Search ideas <small>moods → queries</small></h2><table><tr><th>mood</th><th>English</th><th>Dutch</th></tr>${t.ideas.map((i) => `<tr><td>${esc(i.mood)}</td><td>${esc(i.en)}</td><td>${esc(i.nl)}</td></tr>`).join('')}</table>`;
+  h += `<h2>3 | Shops queried <small>concurrently</small></h2><table><tr><th>shop</th><th>status</th><th>queries (HTTP | results)</th><th>found</th><th>verified in budget</th><th>rejected</th></tr>`;
+  for (const [, s] of shops) h += `<tr><td>${esc(s.name)}<br><small>${esc(s.route)}</small></td><td class="${s.status === 'searched' ? 'ok' : 'bad'}">${esc(s.status)} ${esc(s.message || '')}</td><td>${s.queries.map((q) => `“${esc(q.q)}” | ${esc(q.status ?? q.error)} | ${esc(q.results ?? '–')}`).join('<br>')}</td><td>${s.discovered}</td><td>${s.verified.length}</td><td>${s.rejected.length}</td></tr>`;
   h += `</table>`;
-  h += `<h2>4 · Verified product records <small>price + availability from the same offer</small></h2>`;
+  h += `<h2>4 | Verified product records <small>price + availability from the same offer</small></h2>`;
   for (const [, s] of shops) if (s.verified.length || s.rejected.length) {
     h += `<details><summary><b>${esc(s.name)}</b> — ${s.verified.length} kept, ${s.rejected.length} rejected</summary><table><tr><th>kept</th><th>price</th><th>availability evidence</th><th>source</th><th>checked</th></tr>`;
     h += s.verified.map((v) => `<tr><td><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name)}</a><br><small>id ${esc(v.id)}</small></td><td>€${esc(v.price)}</td><td>${esc(v.evidence)}</td><td>${esc(v.source)}</td><td>${esc(v.checkedAt)}</td></tr>`).join('');
     h += `</table><table><tr><th>rejected</th><th>reason</th></tr>${s.rejected.map((r) => `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></td><td>${esc(r.reason)}</td></tr>`).join('')}</table></details>`;
   }
   const m = t.model || {};
-  h += `<h2>5 · Model call <small>${esc(m.model)} · ${esc(m.status)} · ${esc(m.ms)} ms ${m.error ? '· ' + esc(m.error) : ''}</small></h2>`;
+  h += `<h2>5 | Model call <small>${esc(m.model)} | ${esc(m.status)} | ${esc(m.ms)} ms ${m.error ? '| ' + esc(m.error) : ''}</small></h2>`;
   if (m.sent) h += `<details open><summary>Sent: system prompt</summary><pre>${esc(m.sent.system)}</pre></details><details><summary>Sent: user message (${m.sent.candidateCount} candidates)</summary><pre>${esc(m.sent.user)}</pre></details><details><summary>Sent: output_config</summary>${json(m.sent.output_config)}</details>`;
   h += `<details open><summary>Received</summary>${json(m.received ?? '(no response — ' + (m.status || 'skipped') + ')')}</details>`;
-  h += `<h2>6 · What the app did with it</h2><p>Kept:</p>${json(m.picksKept ?? [])}<p>Dropped by validation:</p>${json(m.picksDropped ?? [])}<p>Cards shown:</p>${json(t.result)}`;
+  h += `<h2>6 | What the app did with it</h2><p>Kept:</p>${json(m.picksKept ?? [])}<p>Dropped by validation:</p>${json(m.picksDropped ?? [])}<p>Cards shown:</p>${json(t.result)}`;
   document.getElementById('main').innerHTML = h;
   history.replaceState(null, '', '?id=' + id);
 }

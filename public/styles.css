@@ -13,7 +13,7 @@
   --paper: #f4efe6;
   --ink: #0c2a42;
 
-  --display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --display: 'Elsie', Georgia, serif;
   --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --pad: clamp(20px, 5.2vw, 100px);
@@ -53,7 +53,6 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .display {
   font-family: var(--display);
   font-weight: 400;
-  font-optical-sizing: auto;
   line-height: 1.01;
   letter-spacing: -0.03em;
   margin: 0;
@@ -166,8 +165,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 
 .deco { position: absolute; pointer-events: none; }
 .deco img { width: 100%; }
-.deco--ornaments { left: -0.8vw; top: 0; width: 24vw; aspect-ratio: 462 / 432; overflow: hidden; z-index: 2; }
-.deco--polaroids { left: -6.4vw; width: 56vw; aspect-ratio: 1080 / 1051; overflow: hidden; bottom: calc(56vw * -.238); z-index: 2; }
+.deco--ornaments { left: 0; top: 0; width: min(23vw, 42svh); z-index: 2; }
+.deco--polaroids { left: 3.6vw; top: 38svh; width: min(30vw, 54svh); z-index: 2; }
 .deco--girl { left: 87.4vw; bottom: 7svh; width: 6.5vw; z-index: 2; }
 .deco--girl img { transform-origin: 50% 2%; }
 .deco--key { left: 91%; top: calc(var(--aw) * .08); width: calc(var(--aw) * .142); z-index: 3; }
@@ -257,8 +256,19 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .chip input:active + span { transform: scale(.97); }
 
 /* stepper — JS moves it into the active step, right under the answers */
-.stepper { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 640px; margin-top: clamp(34px, 2.9vw, 56px); }
-.track { flex: 1; list-style: none; margin: 0 14px 0 0; padding: 0; display: flex; align-items: center; justify-content: space-between; position: relative; }
+.stepper { display: flex; align-items: center; gap: 22px; width: 100%; max-width: 640px; margin-top: clamp(34px, 2.9vw, 56px); }
+.pill--next { padding: clamp(10px, .9vw, 16px) clamp(22px, 2vw, 36px); flex: none; }
+.pill--next:disabled { opacity: .35; cursor: default; transform: none; box-shadow: none; background: var(--red-deep); }
+.back {
+  display: inline-flex; align-items: center; gap: .5em;
+  background: none; border: 0; padding: 6px 0; margin: 0 0 22px;
+  color: var(--line); font-size: var(--small); letter-spacing: .18em; text-transform: uppercase;
+  transition: color .2s;
+}
+.back .i { width: 20px; height: 20px; transition: transform .25s var(--ease); }
+.back:hover { color: var(--text); }
+.back:hover .i { transform: translateX(-3px); }
+.track { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: space-between; position: relative; }
 .track::before, .track::after { content: ''; position: absolute; left: 10px; top: 50%; height: 6px; margin-top: -3px; background: var(--ice); }
 .track::before { right: 10px; opacity: .3; }
 .track::after { width: calc((100% - 20px) * var(--p, 0)); transition: width .6s var(--ease); }
@@ -270,15 +280,15 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
   font-size: 11px; font-weight: 600; letter-spacing: 0;
   transition: width .4s var(--ease), height .4s var(--ease), background .3s, transform .2s;
 }
-.dot.is-current { width: 38px; height: 38px; background: var(--text); font-size: 16px; }
+.dot.is-current { width: 34px; height: 34px; background: var(--text); }
 .dot.is-todo { background: #50648b; color: var(--ice); }
 .dot:disabled { cursor: default; }
 .dot:not(:disabled):not(.is-current):hover { transform: scale(1.15); }
 
 .art { margin: 0; justify-self: center; width: 100%; pointer-events: none; }
 .art img { width: 100%; transform-origin: 50% 0; }
-.art--ornaments { max-width: 588px; aspect-ratio: 736 / 688; overflow: hidden; }
-.art--polaroids { max-width: 440px; aspect-ratio: 760 / 740; overflow: hidden; }
+.art--ornaments { max-width: 560px; }
+.art--polaroids { max-width: 400px; }
 .art--girl, .art--key { width: auto; }
 .art--girl img { height: min(56svh, 560px); width: auto; transform-origin: 50% 2%; }
 .art--key img { height: min(44svh, 440px); width: auto; transform-origin: 50% 20%; }
@@ -332,7 +342,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .search__status { margin: 20px 0 30px; color: var(--ice); min-height: 1.4em; }
 .beads-loader { display: flex; gap: 12px; }
 .beads-loader i { width: 18px; height: 18px; border-radius: 50%; background: var(--red); opacity: .45; }
-.art--swing { aspect-ratio: 736 / 688; overflow: hidden; }
+
 .art--turn img { height: min(46svh, 460px); width: auto; transform-origin: 50% 20%; }
 @media (prefers-reduced-motion: no-preference) {
   .search .art--swing img { animation: sway 2.6s ease-in-out infinite alternate; }
@@ -360,7 +370,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .gifts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: clamp(28px, 3vw, 54px) clamp(22px, 2.4vw, 44px); }
 .gift {
   --r: -1.2deg;
-  background: var(--paper); color: var(--ink);
+  background: #dce5f7; color: var(--ink);
   padding: 14px 14px 22px;
   box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .25);
   transform: rotate(var(--r));
@@ -428,8 +438,6 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
   .step { grid-template-columns: minmax(0, 620px); justify-items: start; align-content: start; row-gap: 22px; padding-top: 74px; padding-bottom: 60px; }
   .step .art { order: -1; justify-self: center; height: 24svh; width: auto; max-width: 100%; aspect-ratio: auto; }
   .step .art img { height: 100%; width: auto; }
-  .step .art--ornaments img { height: 134%; }
-  .step .art--polaroids img { height: 128%; }
   .step__q { max-width: none; }
   .stepper { max-width: none; }
 
@@ -443,9 +451,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
   .intro { --aw: 92vw; min-height: 600px; }
   .arch { top: max(140px, 22svh); padding: 64px 22px 40px; align-items: start; }
   .intro__lede { margin: 18px 0 28px; }
-  .deco--ornaments { width: 58vw; left: -4vw; z-index: 0; }
+  .deco--ornaments { width: 54vw; left: 0; z-index: 0; }
   .deco--key { left: 80%; top: -6vw; width: 15vw; }
-  .deco--polaroids { width: 68vw; left: -14vw; bottom: calc(68vw * -.2); }
+  .deco--polaroids { width: 38vw; left: -3vw; top: auto; bottom: -14vw; }
   .deco--girl { left: auto; right: 2vw; width: 12vw; bottom: 3svh; z-index: 2; }
   .brand { top: 22px; }
   .chip span { white-space: normal; }
