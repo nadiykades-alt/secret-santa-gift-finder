@@ -116,7 +116,19 @@ let wanted = true;
 try { wanted = localStorage.getItem(KEY) !== 'off'; } catch {}
 setUi(wanted);
 
+// A small hint next to the button until the visitor has used it once.
+const hint = document.getElementById('music-hint');
+let hintSeen = false;
+try { hintSeen = localStorage.getItem(KEY + '.hint') === 'seen'; } catch {}
+if (hintSeen || !wanted) hint.hidden = true;
+const hideHint = () => {
+  hint.classList.add('is-gone');
+  setTimeout(() => (hint.hidden = true), 400);
+  try { localStorage.setItem(KEY + '.hint', 'seen'); } catch {}
+};
+
 btn.addEventListener('click', () => {
+  hideHint();
   wanted = btn.getAttribute('aria-pressed') !== 'true';
   wanted ? play() : stop();
   setUi(wanted);

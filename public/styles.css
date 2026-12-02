@@ -104,6 +104,21 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .round-btn:disabled { opacity: .3; cursor: default; }
 
 .music { position: fixed; top: 18px; right: 18px; z-index: 40; }
+.music-hint {
+  position: fixed; top: 18px; right: calc(18px + clamp(42px, 2.8vw, 54px) + 10px); z-index: 40;
+  height: clamp(42px, 2.8vw, 54px); display: flex; align-items: center; gap: .4em; margin: 0;
+  padding: 0 16px; border-radius: 999px;
+  background: rgba(12, 42, 66, .82); color: var(--ice-2); border: 1px solid rgba(152, 165, 198, .5);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-size: clamp(13px, .85vw, 15px); white-space: nowrap; pointer-events: none;
+  transition: opacity .4s, transform .4s var(--ease);
+}
+.music-hint.is-gone { opacity: 0; transform: translateX(8px); }
+@media (prefers-reduced-motion: no-preference) {
+  .music-hint { animation: fadeIn .6s ease 1.4s both; }
+  .music-hint span { display: inline-block; animation: nudge 1.6s ease-in-out 2s infinite; }
+}
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateX(4px); } }
 .music .i-on { display: none; }
 .music[aria-pressed="true"] .i-on { display: block; }
 .music[aria-pressed="true"] .i-off { display: none; }
@@ -168,7 +183,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .deco img { width: 100%; }
 .deco--ornaments { left: 0; top: 0; width: min(23vw, 42svh); z-index: 2; }
 .deco--polaroids { left: 3.6vw; top: 38svh; width: min(30vw, 54svh); z-index: 2; }
-.deco--girl { left: 84vw; bottom: 6svh; width: 9.75vw; z-index: 2; }
+/* stands on the floor, centred between the bead arch and the right edge of the screen */
+.deco--girl { left: calc(75vw + var(--aw) / 4 - 4.875vw); bottom: 0; width: 9.75vw; z-index: 2; }
 .deco--girl img { transform-origin: 50% 2%; }
 .deco--key { left: 91%; top: calc(var(--aw) * .08); width: calc(var(--aw) * .142); z-index: 3; }
 .deco--key img { transform-origin: 50% 20%; }
@@ -452,6 +468,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 }
 
 @media (max-width: 760px) {
+  .music-hint { top: 68px; right: 14px; height: 36px; padding: 0 12px; }
+  .music-hint span { transform: rotate(-90deg); animation: none !important; }
   .intro { --aw: 92vw; min-height: 600px; }
   .arch { top: max(140px, 22svh); padding: 64px 22px 40px; align-items: center; }
   .intro__title { font-size: 48px; }
@@ -460,7 +478,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
   .deco--ornaments { width: 54vw; left: 0; z-index: 0; }
   .deco--key { left: 80%; top: -6vw; width: 15vw; }
   .deco--polaroids { width: 38vw; left: -3vw; top: auto; bottom: -14vw; }
-  .deco--girl { left: auto; right: 9vw; width: 13vw; bottom: 3svh; z-index: 2; }
+  .deco--girl { left: auto; right: 9vw; width: 13vw; bottom: 0; z-index: 2; }
   .brand { top: 22px; }
   .chip span { white-space: normal; }
   .budget__box { padding: 6px 14px; }

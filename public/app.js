@@ -330,23 +330,6 @@ function showMore() {
 }
 moreBtn.addEventListener('click', showMore);
 
-function renderCoverage(cov) {
-  const box = $('#coverage');
-  box.replaceChildren();
-  const searched = cov.filter((c) => c.status === 'searched');
-  const failed = cov.filter((c) => c.status === 'failed');
-  const skipped = cov.filter((c) => c.status === 'not_configured');
-  const line = (label, text) => {
-    const p = document.createElement('p');
-    const s = document.createElement('strong');
-    s.textContent = label + ' ';
-    p.append(s, text);
-    box.append(p);
-  };
-  if (searched.length) line('Searched live:', searched.map((c) => `${c.name} (${c.eligible} in budget)`).join(' | '));
-  if (failed.length) line('Couldn’t reach this time:', failed.map((c) => `${c.name}${c.message ? ` — ${c.message}` : ''}`).join(' | '));
-  if (skipped.length) line('Not searched:', skipped.map((c) => `${c.name} — ${c.message}`).join(' | '));
-}
 
 function emptyBox(html) {
   const box = document.createElement('div');
@@ -389,7 +372,6 @@ function render(data, answers) {
       )
     );
     updateMoreButton();
-    renderCoverage(data.coverage);
     return;
   }
 
@@ -424,7 +406,6 @@ function render(data, answers) {
     $('.results__head').append(d);
   }
   updateMoreButton();
-  renderCoverage(data.coverage);
 }
 
 // ---------- submit ----------
