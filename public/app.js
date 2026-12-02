@@ -1,27 +1,29 @@
-// Client: quiz -> POST /api/search -> machine animation -> cards.
+// Client: intro -> four question screens -> POST /api/search -> searching screen -> polaroid cards.
 // Every product fact rendered here comes from the server's verified records.
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-const form = $('#quiz-form');
-const summary = $('#summary');
-const scene = $('#scene');
-const status = $('#scene-status');
+const intro = $('#intro');
+const form = $('#quiz');
+const search = $('#search');
 const results = $('#results');
+const stepper = $('.stepper');
 const minInput = $('#budget-min');
 const maxInput = $('#budget-max');
 const minRange = $('#range-min');
 const maxRange = $('#range-max');
 const range2 = $('#range2');
-const stampValue = $('#stamp-value');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => reduceMotion.matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, calm() ? 0 : ms));
 
+const STEPS = 4;
 const PAGE = 6; // cards added per "Show more" click
 
 const LABELS = {
   relationship: { colleague: 'A colleague', friend: 'A friend', family: 'A family member' },
-  moods: { funny: 'Funny', aesthetic: 'Aesthetic', cosy: 'Cosy', play: 'Play', christmas: 'Christmas' },
+  moods: { funny: 'Funny', aesthetic: 'Aesthetic', cosy: 'Cozy', play: 'Play', christmas: 'Christmas' },
   recipient: { woman: 'A woman', man: 'A man', kid: 'A kid', anyone: 'Anyone' },
 };
 const WAIT_LINES = [
@@ -45,13 +47,165 @@ function checkedLabel(iso) {
   return `Offer checked ${sameDay ? 'today' : dayFmt.format(d)} at ${timeFmt.format(d)}`;
 }
 
-// ---------- budget range: two fields, one two-thumb slider and the stamp stay in sync ----------
+// ---------- screens ----------
+function show(screen) {
+  for (const s of [intro, form, search, results]) s.hidden = s !== screen;
+  document.body.dataset.screen = screen.id;
+  $('#brand').hidden = screen === intro;
+  window.scrollTo(0, 0);
+}
+
+// ---------- intro: the red bead arch ----------
+const beads = $('#beads');
+const arch = $('#arch');
+function drawBeads() {
+  const W = arch.offsetWidth;
+  const H = arch.offsetHeight;
+  if (!W || !H) return;
+  const R = W / 2;
+  const d = Math.max(22, Math.min(63, W * 0.0586)); // bead size, as on the board (63px on a 1075px arch)
+  const straight = Math.max(0, H - R);
+  const L = straight * 2 + Math.PI * R;
+  const n = Math.floor(L / (d * 1.04));
+  const step = L / n;
+  const r = d / 2;
+  let out = '';
+  for (let i = 0; i <= n; i++) {
+    const s = i * step;
+    let x, y;
+    if (s <= straight) [x, y] = [0, H - s];
+    else if (s <= straight + Math.PI * R) {
+      const a = Math.PI - (s - straight) / R;
+      [x, y] = [R + R * Math.cos(a), R - R * Math.sin(a)];
+    } else [x, y] = [W, R + (s - straight - Math.PI * R)];
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" style="--n:${i}"/>`;
+  }
+  beads.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  beads.innerHTML = out;
+}
+let resizeRaf = 0;
+addEventListener('resize', () => {
+  cancelAnimationFrame(resizeRaf);
+  resizeRaf = requestAnimationFrame(() => !intro.hidden && drawBeads());
+});
+drawBeads();
+document.fonts?.ready.then(drawBeads);
+
+// a slow glint runs round the beads every few seconds
+setInterval(() => {
+  if (intro.hidden || calm() || intro.classList.contains('is-opening')) return;
+  beads.classList.remove('is-glinting');
+  void beads.offsetWidth;
+  beads.classList.add('is-glinting');
+}, 7000);
+
+$('#start').addEventListener('click', async () => {
+  intro.classList.add('is-opening');
+  await wait(900);
+  show(form);
+  intro.classList.remove('is-opening');
+  goTo(1, { first: true });
+});
+$('#brand').addEventListener('click', () => {
+  inFlight?.abort();
+  show(intro);
+  drawBeads();
+  // replay the entrance
+  intro.style.animation = 'none';
+  $$('.arch, .deco, .arch__inner > *', intro).forEach((el) => {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+  intro.style.animation = '';
+});
+
+// ---------- questions ----------
+let current = 1;
+let reached = 1;
+const stepEl = (n) => $(`.step[data-step="${n}"]`);
+
+function answered(n) {
+  if (n === 1) return !!form.elements.relationship.value;
+  if (n === 2) return $$('input[name="moods"]:checked').length > 0;
+  if (n === 3) return !!form.elements.recipient.value;
+  return true;
+}
+
+function paintStepper() {
+  $$('.dot').forEach((b) => {
+    const k = +b.dataset.go;
+    b.classList.toggle('is-current', k === current);
+    b.classList.toggle('is-todo', k > reached);
+    b.disabled = k > reached || k === current;
+    if (k === current) b.setAttribute('aria-current', 'step');
+    else b.removeAttribute('aria-current');
+  });
+  $('#track').style.setProperty('--p', (current - 1) / (STEPS - 1));
+  $('#prev').disabled = current === 1;
+  $('#next').hidden = current === STEPS;
+  $('#next').disabled = !answered(current);
+}
+
+async function goTo(n, { first = false } = {}) {
+  n = Math.max(1, Math.min(STEPS, n));
+  const from = stepEl(current);
+  if (!first && n !== current && !from.hidden) {
+    from.classList.add('is-out');
+    await wait(260);
+    from.classList.remove('is-out');
+  }
+  $$('.step').forEach((s) => {
+    s.hidden = +s.dataset.step !== n;
+    s.classList.remove('is-in');
+  });
+  current = n;
+  reached = Math.max(reached, n);
+  const el = stepEl(n);
+  $('.step__text', el).append(stepper);
+  void el.offsetWidth;
+  el.classList.add('is-in');
+  $('#step-error').hidden = true;
+  paintStepper();
+  window.scrollTo(0, 0);
+  $('.step__q', el).focus({ preventScroll: true });
+}
+
+$('#prev').addEventListener('click', () => goTo(current - 1));
+$('#next').addEventListener('click', () => {
+  if (!answered(current)) return;
+  goTo(current + 1);
+});
+$$('.dot').forEach((b) => b.addEventListener('click', () => goTo(+b.dataset.go)));
+
+// single-answer questions move on by themselves after a click or tap (not while arrowing through options)
+let pointerAt = 0;
+form.addEventListener('pointerdown', () => (pointerAt = Date.now()), true);
+form.addEventListener('change', (e) => {
+  paintStepper();
+  const t = e.target;
+  if (t.type === 'radio' && Date.now() - pointerAt < 1500 && +t.closest('.step').dataset.step === current) {
+    setTimeout(() => current < STEPS && goTo(current + 1), calm() ? 0 : 380);
+  }
+});
+form.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.type === 'radio') {
+    e.preventDefault();
+    if (answered(current)) goTo(current + 1);
+  }
+  if (e.key === 'Enter' && e.target.type === 'checkbox') {
+    e.preventDefault();
+    e.target.checked = !e.target.checked;
+    paintStepper();
+  }
+});
+
+// ---------- budget: two fields and a two-thumb slider stay in sync ----------
 const toNum = (v) => Number(String(v).replace(',', '.'));
 const GAP = 5; // the range is always at least €5 wide
 function paintRange() {
   range2.style.setProperty('--a', `${minRange.value}%`);
   range2.style.setProperty('--b', `${maxRange.value}%`);
-  stampValue.textContent = `€${Math.round(toNum(minInput.value) || 0)}–${Math.round(toNum(maxInput.value) || 0)}`;
 }
 minRange.addEventListener('input', () => {
   if (+minRange.value > +maxRange.value - GAP) minRange.value = +maxRange.value - GAP;
@@ -76,86 +230,45 @@ for (const [input, range] of [[minInput, minRange], [maxInput, maxRange]]) {
 }
 paintRange();
 
-$$('input[name="moods"]').forEach((i) => i.addEventListener('change', () => ($('#moods-error').hidden = true)));
-
 // ---------- answers ----------
 function readAnswers() {
   const fd = new FormData(form);
   return {
-    relationship: fd.get('relationship'),
+    relationship: fd.get('relationship') || 'friend',
     moods: fd.getAll('moods'),
     recipient: fd.get('recipient') || 'anyone',
     budgetMin: toNum(fd.get('budgetMin')),
     budgetMax: toNum(fd.get('budgetMax')),
   };
 }
-function validate(a) {
-  let ok = true;
-  $('#moods-error').hidden = a.moods.length > 0;
-  if (!a.moods.length) ok = false;
-  const budgetOk =
-    Number.isFinite(a.budgetMin) && Number.isFinite(a.budgetMax) && a.budgetMin >= 0 && a.budgetMax <= 100 && a.budgetMax >= 10 && a.budgetMax - a.budgetMin >= GAP;
-  $('#budget-error').hidden = budgetOk;
-  if (!budgetOk) ok = false;
-  return ok;
+function budgetOk(a) {
+  return Number.isFinite(a.budgetMin) && Number.isFinite(a.budgetMax) && a.budgetMin >= 0 && a.budgetMax <= 100 && a.budgetMax >= 10 && a.budgetMax - a.budgetMin >= GAP;
 }
-function showSummary(a) {
-  const dl = $('#summary-list');
-  dl.replaceChildren();
-  const rows = [
-    ['For', LABELS.relationship[a.relationship]],
-    ['Kind', a.moods.map((m) => LABELS.moods[m]).join(' + ')],
-    ['Suits', LABELS.recipient[a.recipient]],
-    ['Budget', fmtRange(a.budgetMin, a.budgetMax)],
-  ];
-  for (const [k, v] of rows) {
-    const dt = document.createElement('dt');
-    dt.textContent = k;
-    const dd = document.createElement('dd');
-    dd.textContent = v;
-    dl.append(dt, dd);
-  }
-  form.hidden = true;
-  summary.hidden = false;
-}
-function editAnswers() {
-  summary.hidden = true;
-  form.hidden = false;
-  $('#quiz').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
-  form.querySelector('input:checked')?.focus({ preventScroll: true });
-}
-$('#edit-answers').addEventListener('click', editAnswers);
-results.addEventListener('click', (e) => e.target.closest('[data-edit]') && editAnswers());
 
-// ---------- machine states ----------
+// ---------- searching screen ----------
 let lineTimer = null;
-function startMachine() {
-  scene.classList.remove('is-delivering', 'has-parcel');
-  scene.classList.add('is-working');
+function startSearching() {
+  show(search);
+  search.classList.remove('is-in');
+  void search.offsetWidth;
+  search.classList.add('is-in');
+  const status = $('#search-status');
   let i = 0;
   status.textContent = WAIT_LINES[0];
   clearInterval(lineTimer);
   lineTimer = setInterval(() => {
     i = Math.min(i + 1, WAIT_LINES.length - 1);
     status.textContent = WAIT_LINES[i];
+    status.classList.remove('is-new');
+    void status.offsetWidth;
+    status.classList.add('is-new');
     if (i === WAIT_LINES.length - 1) clearInterval(lineTimer);
   }, 2600);
 }
-function stopMachine(line, { deliver = false } = {}) {
-  clearInterval(lineTimer);
-  scene.classList.remove('is-working');
-  status.textContent = line;
-  if (deliver) {
-    if (reduceMotion.matches) scene.classList.add('has-parcel');
-    else {
-      scene.classList.add('is-delivering');
-      setTimeout(() => scene.classList.replace('is-delivering', 'has-parcel'), 1150);
-    }
-  }
-}
 
 // ---------- rendering ----------
-const PLACEHOLDER = `<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="14" y="30" width="52" height="38"/><rect x="10" y="22" width="60" height="10"/><path d="M40 22v46M40 22c-8-14-20-8-10 0M40 22c8-14 20-8 10 0"/></g></svg>`;
+const PLACEHOLDER = `<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="30" width="52" height="38"/><rect x="10" y="22" width="60" height="10"/><path d="M40 22v46M40 22c-8-14-20-8-10 0M40 22c8-14 20-8 10 0"/></g></svg>`;
+const EXT = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`;
 
 function giftCard(card, index, { numbered = false } = {}) {
   const li = $('#gift-tpl').content.firstElementChild.cloneNode(true);
@@ -192,7 +305,8 @@ function giftCard(card, index, { numbered = false } = {}) {
   av.classList.add(card.availability === 'in_stock' ? 'gift__avail--in' : 'gift__avail--check');
   const a = $('.gift__link', li);
   a.href = card.url;
-  a.textContent = `View at ${card.retailerName} ↗`;
+  a.innerHTML = `<span></span>${EXT}`;
+  a.firstChild.textContent = `View at ${card.retailerName}`;
   a.setAttribute('aria-label', `View ${card.name} at ${card.retailerName} (opens in a new tab)`);
   $('.gift__checked', li).textContent = checkedLabel(card.checkedAt);
   return li;
@@ -213,7 +327,11 @@ function showMore() {
     moreTarget.hidden = false;
   }
   const start = moreTarget.children.length;
-  moreQueue.splice(0, PAGE).forEach((c, i) => moreTarget.append(giftCard(c, start + i)));
+  moreQueue.splice(0, PAGE).forEach((c, i) => {
+    const li = giftCard(c, start + i);
+    li.classList.add('is-added');
+    moreTarget.append(li);
+  });
   updateMoreButton();
 }
 moreBtn.addEventListener('click', showMore);
@@ -257,7 +375,6 @@ function render(data, answers) {
   $('#more-title').hidden = true;
   moreQueue = [];
   notice.hidden = true;
-  notice.className = 'notice';
   results.querySelectorAll('.empty, .notice--demo').forEach((e) => e.remove());
 
   const title = $('#results-title');
@@ -265,6 +382,7 @@ function render(data, answers) {
   const forWhom = LABELS.relationship[answers.relationship].toLowerCase();
   const range = fmtRange(answers.budgetMin, answers.budgetMax);
   const widen = 'Try a wider budget or add another kind of gift.';
+  $('#results-kicker').textContent = `${answers.moods.map((m) => LABELS.moods[m]).join(' · ')} · ${range}`;
 
   if (data.status === 'error' || data.status === 'empty') {
     title.textContent = data.status === 'error' ? 'The shops didn’t answer.' : 'Nothing fit this time.';
@@ -302,7 +420,7 @@ function render(data, answers) {
         ? `Only ${all.length} ${all.length === 1 ? 'gift' : 'gifts'} in stock between ${range}. ${widen}`
         : `${all.length} gifts in stock or orderable, ${range}.`;
     notice.textContent = data.ranking.message;
-    notice.hidden = false;
+    notice.hidden = !data.ranking.message;
     all.slice(0, PAGE).forEach((c, i) => gifts.append(giftCard(c, i)));
     moreQueue = all.slice(PAGE);
     moreTarget = gifts;
@@ -311,7 +429,7 @@ function render(data, answers) {
     const d = document.createElement('p');
     d.className = 'notice notice--demo';
     d.textContent = 'Demo data: these products are local fixtures, not live shop results.';
-    $('.results__head').after(d);
+    $('.results__head').append(d);
   }
   updateMoreButton();
   renderCoverage(data.coverage);
@@ -319,18 +437,11 @@ function render(data, answers) {
 
 // ---------- submit ----------
 let inFlight = null;
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const answers = readAnswers();
-  if (!validate(answers)) {
-    (answers.moods.length ? minInput : form.querySelector('input[name="moods"]')).focus();
-    return;
-  }
-  showSummary(answers);
-  results.hidden = true;
-  startMachine();
-  if (matchMedia('(max-width: 920px)').matches) scene.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+let lastAnswers = null;
 
+async function runSearch(answers) {
+  lastAnswers = answers;
+  startSearching();
   inFlight?.abort();
   const ctrl = (inFlight = new AbortController());
   const timer = setTimeout(() => ctrl.abort(), 90_000);
@@ -344,33 +455,47 @@ form.addEventListener('submit', async (e) => {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
-  } catch (err) {
-    if (ctrl !== inFlight) return; // superseded by a newer search
+  } catch {
+    if (ctrl !== inFlight || search.hidden) return; // superseded, or the visitor left the search
     data = { status: 'error', coverage: [], picks: [], others: [], ranking: { status: 'skipped' } };
   } finally {
     clearTimeout(timer);
+    clearInterval(lineTimer);
   }
-  if (ctrl !== inFlight) return;
-
-  const found = data.picks.length + (data.ranking?.status === 'ranked' ? 0 : data.others.length);
-  const line =
-    data.status === 'error'
-      ? 'The shops aren’t answering. Try again in a minute.'
-      : data.status === 'empty'
-        ? 'The machine came up empty this time.'
-        : data.ranking.status === 'ranked'
-          ? data.picks.length === 1 ? 'I found it!' : 'I’d wrap these.'
-          : `${found} verified ${found === 1 ? 'gift' : 'gifts'} to browse.`;
-  stopMachine(line, { deliver: data.status === 'ok' });
+  if (ctrl !== inFlight || search.hidden) return;
 
   render(data, answers);
-  results.hidden = false;
+  show(results);
   results.classList.remove('is-revealing');
   void results.offsetWidth;
   results.classList.add('is-revealing');
-  results.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
   results.focus({ preventScroll: true });
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const answers = readAnswers();
+  if (!answers.moods.length) {
+    goTo(2);
+    $('#step-error').textContent = 'Pick at least one kind of gift.';
+    $('#step-error').hidden = false;
+    return;
+  }
+  if (!budgetOk(answers)) {
+    $('#budget-error').hidden = false;
+    minInput.focus();
+    return;
+  }
+  runSearch(answers);
 });
+
+results.addEventListener('click', (e) => {
+  if (e.target.closest('[data-edit]')) {
+    show(form);
+    goTo(1, { first: true });
+  }
+});
+$('#again').addEventListener('click', () => lastAnswers && runSearch(lastAnswers));
 
 // ---------- footer: what this server can do ----------
 fetch('/api/config')

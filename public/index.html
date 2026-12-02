@@ -2,331 +2,193 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Secret Santa Gift Finder</title>
   <meta name="description" content="A few questions, Dutch gift shops searched live, up to five gifts worth wrapping." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='11' width='22' height='17' fill='%23a3192b'/%3E%3Crect x='14' y='11' width='4' height='17' fill='%23f5efe2'/%3E%3Cpath d='M16 11c-4-7-10-4-6 0m6 0c4-7 10-4 6 0' fill='none' stroke='%23a3192b' stroke-width='2'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0c2a42" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c2a42'/%3E%3Cpath d='M16 3l10 13-10 13L6 16z' fill='%23b8c4de'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%236d0610'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..500;1,6..96,400&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body>
-  <a class="skip" href="#quiz">Skip to the questions</a>
+<body data-screen="intro">
+  <a class="skip" href="#main">Skip to content</a>
 
-  <header class="masthead">
-    <p class="kicker">Amsterdam gift post <span aria-hidden="true">·</span> Christmas 2026</p>
-    <h1 class="title">
-      <span class="title__a">Secret Santa</span>
-      <span class="title__b">Gift Finder</span>
-    </h1>
-    <p class="lede">Answer a few questions. I’ll search Dutch gift shops live and pick up to five presents worth wrapping.</p>
-    <svg class="postmark" viewBox="0 0 200 120" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="1.3">
-        <circle cx="60" cy="60" r="44" /><circle cx="60" cy="60" r="38" />
-        <path d="M112 38c12-6 22 6 34 0s22-6 34 0M112 52c12-6 22 6 34 0s22-6 34 0M112 66c12-6 22 6 34 0s22-6 34 0M112 80c12-6 22 6 34 0s22-6 34 0" />
-      </g>
-      <defs><path id="pm-arc" d="M60 60m-30 0a30 30 0 1 1 60 0" /></defs>
-      <text font-size="10.5" letter-spacing="2.4" fill="currentColor"><textPath href="#pm-arc" startOffset="50%" text-anchor="middle">AMSTERDAM</textPath></text>
-      <text x="60" y="66" font-size="13" text-anchor="middle" fill="currentColor" font-family="Instrument Serif, serif">1 DEC</text>
-      <text x="60" y="82" font-size="9" letter-spacing="2" text-anchor="middle" fill="currentColor">2026</text>
-    </svg>
-  </header>
+  <!-- always-on controls -->
+  <button class="brand" type="button" id="brand" hidden aria-label="Back to the start">
+    Secret Santa <em>Gift Finder</em>
+  </button>
+  <button class="round-btn music" type="button" id="music" aria-pressed="false" aria-label="Play Christmas music">
+    <svg class="i i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+    <svg class="i i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>
+  </button>
 
-  <main class="stage">
-    <!-- ============ The postcard quiz ============ -->
-    <section class="postcard" id="quiz" aria-labelledby="quiz-title">
-      <div class="postcard__band">
-        <span>Briefkaart</span><span aria-hidden="true">✶</span><span>Post card</span>
-      </div>
-      <div class="stamp stamp--budget perf" aria-hidden="true">
-        <div class="stamp__inner">
-          <svg viewBox="0 0 40 40" class="stamp__star"><use href="#star8" /></svg>
-          <span class="stamp__value" id="stamp-value">€15–35</span>
+  <main id="main">
+    <!-- ============ 1 · intro ============ -->
+    <section class="screen intro" id="intro" aria-labelledby="intro-title">
+      <div class="harlequin" aria-hidden="true"></div>
+
+      <div class="deco deco--ornaments" aria-hidden="true"><img src="/img/ornaments.png" alt="" /></div>
+      <div class="deco deco--polaroids" aria-hidden="true"><img src="/img/polaroids.png" alt="" /></div>
+      <div class="deco deco--girl" aria-hidden="true"><img src="/img/girl.png" alt="" /></div>
+
+      <div class="arch" id="arch">
+        <svg class="arch__beads" id="beads" aria-hidden="true"></svg>
+        <div class="deco deco--key" aria-hidden="true"><img src="/img/key.png" alt="" /></div>
+        <div class="arch__inner">
+          <p class="kicker">Christmas 2026</p>
+          <h1 class="display intro__title" id="intro-title">Secret Santa<br />Gift Finder</h1>
+          <p class="intro__lede">Answer a few questions. I’ll search Dutch gift shops live and pick up to five presents worth wrapping for your colleagues or friends.</p>
+          <button class="pill" type="button" id="start">
+            Find the Gift
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
         </div>
       </div>
+    </section>
 
-      <form id="quiz-form" novalidate>
-        <h2 id="quiz-title" class="visually-hidden">Gift questions</h2>
+    <!-- ============ 2 · questions ============ -->
+    <form class="screen quiz" id="quiz" novalidate hidden aria-label="Gift questions">
+      <div class="quiz__bg" aria-hidden="true"></div>
 
-        <fieldset class="q">
-          <legend><span class="q__no">No. 1</span> Who are you shopping for?</legend>
-          <div class="chips" role="radiogroup">
-            <label class="chip"><input type="radio" name="relationship" value="colleague" checked /><span>Colleague</span></label>
+      <section class="step" data-step="1" aria-labelledby="q1">
+        <div class="step__text">
+          <p class="step__count">Question 1 of 4</p>
+          <h2 class="display step__q" id="q1" tabindex="-1">Who are you shopping for?</h2>
+          <div class="chips" role="radiogroup" aria-labelledby="q1">
+            <label class="chip"><input type="radio" name="relationship" value="colleague" /><span>Colleague</span></label>
             <label class="chip"><input type="radio" name="relationship" value="friend" /><span>Friend</span></label>
             <label class="chip"><input type="radio" name="relationship" value="family" /><span>Family member</span></label>
           </div>
-        </fieldset>
+        </div>
+        <figure class="art art--ornaments" aria-hidden="true"><img src="/img/ornaments.png" alt="" /></figure>
+      </section>
 
-        <fieldset class="q" aria-describedby="moods-hint moods-error">
-          <legend><span class="q__no">No. 2</span> What kind of gift would you like?</legend>
-          <p class="q__hint" id="moods-hint">Choose one or more.</p>
-          <div class="chips chips--multi">
-            <label class="chip"><input type="checkbox" name="moods" value="funny" checked /><span><b>Funny</b><small>makes them laugh</small></span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="aesthetic" checked /><span><b>Aesthetic</b><small>beautiful shapes, deep colours</small></span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="cosy" /><span><b>Cosy</b><small>little luxuries &amp; care</small></span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="play" /><span><b>Play</b><small>games &amp; clever gadgets</small></span></label>
-            <label class="chip"><input type="checkbox" name="moods" value="christmas" /><span><b>Christmas</b><small>decorations with a twist</small></span></label>
+      <section class="step" data-step="2" aria-labelledby="q2" hidden>
+        <div class="step__text">
+          <p class="step__count">Question 2 of 4</p>
+          <h2 class="display step__q" id="q2" tabindex="-1">What kind of gift would you like?</h2>
+          <p class="step__hint">Choose one or more.</p>
+          <div class="chips" role="group" aria-labelledby="q2">
+            <label class="chip"><input type="checkbox" name="moods" value="funny" /><span>Funny</span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="aesthetic" /><span>Aesthetic</span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="cosy" /><span>Cozy</span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="play" /><span>Play</span></label>
+            <label class="chip"><input type="checkbox" name="moods" value="christmas" /><span>Christmas</span></label>
           </div>
-          <p class="q__error" id="moods-error" role="alert" hidden>Pick at least one kind of gift.</p>
-        </fieldset>
+          <p class="step__note" id="mood-note" aria-live="polite">Funny makes them laugh · Aesthetic is beautiful shapes and deep colours · Cozy is little luxuries · Play is games and clever gadgets · Christmas is decorations with a twist.</p>
+        </div>
+        <figure class="art art--polaroids" aria-hidden="true"><img src="/img/polaroids.png" alt="" /></figure>
+      </section>
 
-        <fieldset class="q">
-          <legend><span class="q__no">No. 3</span> Who should it suit?</legend>
-          <div class="chips">
-            <label class="chip"><input type="radio" name="recipient" value="woman" /><span>A woman</span></label>
-            <label class="chip"><input type="radio" name="recipient" value="man" /><span>A man</span></label>
+      <section class="step" data-step="3" aria-labelledby="q3" hidden>
+        <div class="step__text">
+          <p class="step__count">Question 3 of 4</p>
+          <h2 class="display step__q" id="q3" tabindex="-1">Who should it suit?</h2>
+          <div class="chips" role="radiogroup" aria-labelledby="q3">
+            <label class="chip"><input type="radio" name="recipient" value="woman" /><span>Woman</span></label>
+            <label class="chip"><input type="radio" name="recipient" value="man" /><span>Man</span></label>
             <label class="chip"><input type="radio" name="recipient" value="kid" /><span>Kid</span></label>
-            <label class="chip"><input type="radio" name="recipient" value="anyone" checked /><span>Anyone</span></label>
+            <label class="chip"><input type="radio" name="recipient" value="anyone" /><span>Anyone</span></label>
           </div>
-        </fieldset>
+        </div>
+        <figure class="art art--girl" aria-hidden="true"><img src="/img/girl.png" alt="" /></figure>
+      </section>
 
-        <fieldset class="q q--budget" aria-describedby="budget-hint budget-error">
-          <legend><span class="q__no">No. 4</span> What’s your budget?</legend>
+      <section class="step" data-step="4" aria-labelledby="q4" hidden>
+        <div class="step__text">
+          <p class="step__count">Question 4 of 4</p>
+          <h2 class="display step__q" id="q4" tabindex="-1">What’s your budget?</h2>
+          <p class="step__hint">Per gift, in euros. Anything under the “from” price or over the “to” price is left out.</p>
           <div class="budget">
-            <label class="budget__field">
-              <span class="budget__label">From</span>
-              <span class="budget__euro" aria-hidden="true">€</span>
-              <input id="budget-min" name="budgetMin" type="number" inputmode="decimal" min="0" max="95" step="1" value="15" aria-label="Lowest price in euro" />
-            </label>
+            <label class="budget__field"><span>From</span><span class="budget__box">€<input id="budget-min" name="budgetMin" inputmode="decimal" value="15" autocomplete="off" /></span></label>
             <span class="budget__dash" aria-hidden="true">–</span>
-            <label class="budget__field">
-              <span class="budget__label">To</span>
-              <span class="budget__euro" aria-hidden="true">€</span>
-              <input id="budget-max" name="budgetMax" type="number" inputmode="decimal" min="10" max="100" step="1" value="35" aria-label="Highest price in euro" />
-            </label>
-            <div class="range2" id="range2" aria-hidden="true">
-              <input id="range-min" type="range" min="0" max="100" step="1" value="15" tabindex="-1" />
-              <input id="range-max" type="range" min="0" max="100" step="1" value="35" tabindex="-1" />
-            </div>
+            <label class="budget__field"><span>To</span><span class="budget__box">€<input id="budget-max" name="budgetMax" inputmode="decimal" value="35" autocomplete="off" /></span></label>
           </div>
-          <p class="q__hint" id="budget-hint">€0 to €100. Product price, excluding delivery.</p>
-          <p class="q__error" id="budget-error" role="alert" hidden>Choose a range between €0 and €100, at least €5 wide.</p>
-        </fieldset>
+          <div class="range2" id="range2">
+            <input type="range" id="range-min" min="0" max="100" step="1" value="15" aria-label="Lowest price" />
+            <input type="range" id="range-max" min="0" max="100" step="1" value="35" aria-label="Highest price" />
+          </div>
+          <p class="step__error" id="budget-error" hidden>Pick a range at least €5 wide, with a top price between €10 and €100.</p>
+          <button class="pill" type="submit" id="find">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12"/><path d="M2 9h20M12 9v12M12 9C9 3 5 5 8 9M12 9c3-6 7-4 4 0"/></svg>
+            Find my gifts
+          </button>
+        </div>
+        <figure class="art art--key" aria-hidden="true"><img src="/img/key.png" alt="" /></figure>
+      </section>
 
-        <button class="cta" type="submit"><span>Find my gifts</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+
+      <nav class="stepper" aria-label="Questions">
+        <button class="round-btn" type="button" id="prev" aria-label="Previous question">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         </button>
-      </form>
+        <ol class="track" id="track">
+          <li><button type="button" class="dot" data-go="1" aria-label="Question 1: who it’s for"><span>1</span></button></li>
+          <li><button type="button" class="dot" data-go="2" aria-label="Question 2: kind of gift"><span>2</span></button></li>
+          <li><button type="button" class="dot" data-go="3" aria-label="Question 3: who it should suit"><span>3</span></button></li>
+          <li><button type="button" class="dot" data-go="4" aria-label="Question 4: budget"><span>4</span></button></li>
+        </ol>
+        <button class="round-btn" type="button" id="next" aria-label="Next question">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </nav>
+      <p class="step__error step__error--float" id="step-error" role="alert" hidden></p>
+    </form>
 
-      <div class="summary" id="summary" hidden>
-        <p class="summary__label">Your answers</p>
-        <dl class="summary__list" id="summary-list"></dl>
-        <button type="button" class="link-btn" id="edit-answers">Edit answers</button>
+    <!-- ============ 3 · searching ============ -->
+    <section class="screen search" id="search" hidden aria-labelledby="search-title" aria-busy="true">
+      <div class="quiz__bg" aria-hidden="true"></div>
+      <div class="search__inner">
+        <figure class="art art--swing" aria-hidden="true"><img src="/img/ornaments.png" alt="" /></figure>
+        <div class="search__text">
+          <h2 class="display search__title" id="search-title">Searching the shops…</h2>
+          <p class="search__status" id="search-status" aria-live="polite">Checking the gift shops…</p>
+          <div class="beads-loader" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <figure class="art art--turn" aria-hidden="true"><img src="/img/key.png" alt="" /></figure>
       </div>
     </section>
 
-    <!-- ============ The gift machine ============ -->
-    <section class="scene" id="scene" aria-labelledby="scene-status">
-      <div class="scene__arch">
-        <svg class="machine" id="machine" viewBox="0 0 420 380" role="img" aria-label="An engraved gift machine with a crank, rollers and an output tray">
-          <defs>
-            <pattern id="hatch" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="3.4" stroke="#18204a" stroke-width=".75" />
-            </pattern>
-            <pattern id="hatch-dense" width="2.3" height="2.3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
-              <line x1="0" y1="0" x2="0" y2="2.3" stroke="#18204a" stroke-width=".8" />
-            </pattern>
-            <pattern id="hatch-flat" width="4" height="3" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="0" x2="4" y2="0" stroke="#18204a" stroke-width=".6" />
-            </pattern>
-            <pattern id="xhatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
-              <path d="M0 0v3.2M0 0h3.2" stroke="#18204a" stroke-width=".7" />
-            </pattern>
-            <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4" />
-              <feDisplacementMap in="SourceGraphic" scale="1.6" />
-            </filter>
-            <symbol id="star8" viewBox="-20 -20 40 40">
-              <path d="M0-19 1.6-1.6 19 0 1.6 1.6 0 19-1.6 1.6-19 0-1.6-1.6Z" fill="currentColor" />
-              <path d="M-11-11 0 0 11-11 0 0 11 11 0 0-11 11 0 0Z" stroke="currentColor" stroke-width="1.4" fill="none" />
-            </symbol>
-            <clipPath id="parcel-clip">
-              <!-- everything except the machine's front face, so the parcel is only seen through the mouth -->
-              <path clip-rule="evenodd" d="M0 0H420V380H0Z M110 118H292V272H246V234H164V272H110Z" />
-            </clipPath>
-          </defs>
+    <!-- ============ 4 · results ============ -->
+    <section class="screen results" id="results" hidden aria-labelledby="results-title" tabindex="-1">
+      <div class="quiz__bg" aria-hidden="true"></div>
+      <div class="results__wrap">
+        <header class="results__head">
+          <p class="kicker" id="results-kicker"></p>
+          <h2 class="display results__title" id="results-title"></h2>
+          <p class="results__sub" id="results-sub"></p>
+          <div class="results__actions">
+            <button class="ghost" type="button" data-edit>
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+              Edit answers
+            </button>
+            <button class="ghost" type="button" id="again">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+              Search again
+            </button>
+          </div>
+          <p class="notice" id="results-notice" hidden></p>
+        </header>
 
-          <g class="machine__art" filter="url(#rough)" fill="none" stroke="#18204a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-            <!-- ground shadow -->
-            <ellipse cx="214" cy="336" rx="158" ry="15" fill="url(#hatch)" stroke="none" opacity=".55" />
+        <ol class="gifts" id="gifts"></ol>
+        <h3 class="display more-title" id="more-title" hidden>More verified gifts</h3>
+        <ol class="gifts gifts--more" id="gifts-more" hidden></ol>
+        <div class="more-wrap"><button class="ghost ghost--wide" type="button" id="show-more" hidden></button></div>
 
-            <!-- falling things (visible while working) -->
-            <g class="drops" stroke-width="1.2">
-              <g class="drop drop--1"><rect x="200" y="0" width="12" height="10" fill="#f7f2e7" /><path d="M206 0v10M200 5h12" /></g>
-              <g class="drop drop--2"><circle cx="232" cy="4" r="5" fill="#f7f2e7" /><path d="M229 1l6 6" /></g>
-              <g class="drop drop--3"><path d="M214 0l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7Z" fill="#f7f2e7" /></g>
-            </g>
-
-            <!-- hopper -->
-            <path d="M170 50 196 104H240L266 50" fill="#f7f2e7" />
-            <path d="M218 50 L266 50 240 104 218 104Z" fill="url(#hatch)" stroke="none" />
-            <path d="M170 50 196 104M266 50 240 104" />
-            <ellipse cx="218" cy="50" rx="48" ry="11" fill="#f7f2e7" />
-            <ellipse cx="218" cy="50" rx="40" ry="7" fill="url(#hatch-dense)" stroke-width="1.1" />
-            <ellipse cx="218" cy="104" rx="22" ry="5" fill="#f7f2e7" />
-
-            <!-- top face -->
-            <path d="M110 118 146 96H328L292 118Z" fill="#f7f2e7" />
-            <path d="M110 118 146 96H328L292 118Z" fill="url(#hatch-flat)" stroke="none" opacity=".5" />
-            <ellipse cx="218" cy="106" rx="30" ry="6" fill="#f7f2e7" stroke-width="1.2" />
-            <ellipse cx="218" cy="104" rx="22" ry="5" fill="#f7f2e7" />
-            <path d="M196 104v-0M240 104" />
-
-            <!-- side face -->
-            <path d="M292 118 328 96V250L292 272Z" fill="#f7f2e7" />
-            <path d="M292 118 328 96V250L292 272Z" fill="url(#hatch)" stroke="none" />
-            <path d="M298 236 322 222M298 246 322 232" stroke-width="1.1" />
-
-            <!-- crank on the side -->
-            <circle cx="310" cy="176" r="15" fill="#f7f2e7" />
-            <circle cx="310" cy="176" r="15" fill="url(#hatch-dense)" stroke="none" opacity=".5" />
-            <g class="crank">
-              <path d="M310 176 336 148" stroke-width="4.6" stroke="#18204a" />
-              <path d="M310 176 336 148" stroke-width="2" stroke="#f7f2e7" />
-              <rect x="331" y="128" width="11" height="22" rx="5.5" fill="#f7f2e7" transform="rotate(-15 336 140)" />
-              <path d="M334 132v14" stroke-width="1" transform="rotate(-15 336 140)" />
-              <circle cx="310" cy="176" r="5.5" fill="#18204a" stroke="none" />
-            </g>
-
-            <!-- front face with the mouth cut out -->
-            <path d="M110 118H292V272H246V234H164V272H110Z" fill="#f7f2e7" />
-            <rect x="164" y="234" width="82" height="38" fill="#18204a" stroke="none" />
-            <path d="M110 254H164M246 254H292" stroke-width="1" />
-            <path d="M112 256H162V270H112ZM248 256H290V270H248Z" fill="url(#hatch)" stroke="none" />
-            <path d="M110 184H292" stroke-width="1" />
-            <!-- rivets -->
-            <g fill="#18204a" stroke="none">
-              <circle cx="118" cy="126" r="1.8" /><circle cx="284" cy="126" r="1.8" /><circle cx="118" cy="176" r="1.8" /><circle cx="284" cy="176" r="1.8" />
-            </g>
-
-            <!-- dials -->
-            <g class="dial">
-              <path d="M126 160a20 20 0 0 1 40 0Z" fill="#f7f2e7" />
-              <path d="M131 154l3 1.6M136 146l2.4 2.4M146 142v3.4M156 146l-2.4 2.4M161 154l-3 1.6" stroke-width="1" />
-              <path class="needle needle--1" d="M146 160 156 147" stroke-width="1.6" />
-              <circle cx="146" cy="160" r="2.2" fill="#18204a" stroke="none" />
-            </g>
-            <g class="dial">
-              <path d="M174 160a20 20 0 0 1 40 0Z" fill="#f7f2e7" />
-              <path d="M179 154l3 1.6M184 146l2.4 2.4M194 142v3.4M204 146l-2.4 2.4M209 154l-3 1.6" stroke-width="1" />
-              <path class="needle needle--2" d="M194 160 184 148" stroke-width="1.6" />
-              <circle cx="194" cy="160" r="2.2" fill="#18204a" stroke="none" />
-            </g>
-
-            <!-- window with rollers -->
-            <rect x="226" y="134" width="56" height="42" rx="4" fill="#f7f2e7" />
-            <rect x="229" y="137" width="50" height="36" rx="3" fill="url(#hatch-dense)" stroke="none" opacity=".55" />
-            <g class="roller roller--a">
-              <circle cx="242" cy="155" r="12" fill="#f7f2e7" />
-              <path d="M242 143v24M230 155h24M233.5 146.5l17 17M250.5 146.5l-17 17" stroke-width="1" />
-              <circle cx="242" cy="155" r="2.5" fill="#18204a" stroke="none" />
-            </g>
-            <g class="roller roller--b">
-              <circle cx="266" cy="155" r="12" fill="#f7f2e7" />
-              <path d="M266 143v24M254 155h24M257.5 146.5l17 17M274.5 146.5l-17 17" stroke-width="1" />
-              <circle cx="266" cy="155" r="2.5" fill="#18204a" stroke="none" />
-            </g>
-
-            <!-- lamps -->
-            <g class="lamps">
-              <circle class="lamp lamp--1" cx="124" cy="200" r="4" fill="#f7f2e7" />
-              <circle class="lamp lamp--2" cx="124" cy="214" r="4" fill="#f7f2e7" />
-              <circle class="lamp lamp--3" cx="124" cy="228" r="4" fill="#f7f2e7" />
-            </g>
-
-            <!-- name plate -->
-            <rect x="142" y="194" width="128" height="28" rx="2" fill="#f7f2e7" />
-            <rect x="145" y="197" width="122" height="22" rx="1" stroke-width=".8" />
-            <text x="206" y="207" text-anchor="middle" font-size="8.6" letter-spacing="2.6" fill="#18204a" stroke="none" font-family="DM Sans, sans-serif">THE GIFT WORKS</text>
-            <text x="206" y="216.5" text-anchor="middle" font-size="6.2" letter-spacing="2.4" fill="#18204a" stroke="none" font-family="DM Sans, sans-serif">AMSTERDAM · NO. 25</text>
-
-            <!-- feet -->
-            <path d="M116 272h18l-3 9h-12ZM272 272h18l-3 9h-12Z" fill="#18204a" stroke="none" />
-
-            <!-- tray in front of the mouth -->
-            <path d="M156 272H254L278 322H132Z" fill="#f7f2e7" />
-            <path d="M156 272H254L258 282H152Z" fill="url(#hatch-dense)" stroke="none" />
-            <path d="M132 322H278V330H132Z" fill="url(#hatch)" />
-            <g class="tray-roller"><circle cx="150" cy="326" r="5" fill="#f7f2e7" /><path d="M150 321v10" stroke-width="1" /></g>
-            <g class="tray-roller"><circle cx="205" cy="326" r="5" fill="#f7f2e7" /><path d="M205 321v10" stroke-width="1" /></g>
-            <g class="tray-roller"><circle cx="260" cy="326" r="5" fill="#f7f2e7" /><path d="M260 321v10" stroke-width="1" /></g>
-
-            <!-- wrapped parcels waiting beside the machine -->
-            <g class="stack">
-              <rect x="38" y="290" width="62" height="40" fill="#f7f2e7" />
-              <rect x="38" y="290" width="62" height="40" fill="url(#xhatch)" stroke="none" opacity=".45" />
-              <path d="M69 290v40M38 308h62" stroke-width="3.2" stroke="#f7f2e7" />
-              <path d="M66.5 290v40M71.5 290v40M38 305.5h62M38 310.5h62" stroke-width="1" />
-              <rect x="38" y="290" width="62" height="40" />
-              <g transform="rotate(-7 70 274)">
-                <rect x="52" y="260" width="38" height="30" fill="#f7f2e7" />
-                <path d="M58 260v30M64 260v30M70 260v30M76 260v30M82 260v30" stroke-width=".7" />
-                <path d="M52 273h38" stroke-width="3.2" stroke="#f7f2e7" />
-                <path d="M52 271h38M52 275h38" stroke-width="1" />
-                <path d="M71 260c-7-10-17-5-8 0M71 260c7-10 17-5 8 0" />
-                <rect x="52" y="260" width="38" height="30" />
-              </g>
-            </g>
-            <g class="stack">
-              <rect x="336" y="282" width="44" height="48" fill="#f7f2e7" />
-              <rect x="336" y="282" width="44" height="48" fill="url(#hatch)" stroke="none" opacity=".7" />
-              <path d="M358 282v48" stroke-width="4" stroke="#f7f2e7" />
-              <path d="M355.5 282v48M360.5 282v48" stroke-width="1" />
-              <path d="M358 282c-6-11-16-7-7 0M358 282c6-11 16-7 7 0" fill="#f7f2e7" />
-              <rect x="336" y="282" width="44" height="48" />
-            </g>
-
-            <!-- stars -->
-            <g class="stars" stroke="none" fill="#18204a">
-              <use href="#star8" class="tw tw--1" x="40" y="60" width="26" height="26" />
-              <use href="#star8" class="tw tw--2" x="354" y="40" width="20" height="20" />
-              <use href="#star8" class="tw tw--3" x="366" y="176" width="22" height="22" />
-              <use href="#star8" class="tw tw--4" x="56" y="186" width="16" height="16" />
-            </g>
-          </g>
-
-          <!-- the parcel, only visible through the mouth and on the tray -->
-          <g clip-path="url(#parcel-clip)">
-            <g class="parcel" filter="url(#rough)" stroke="#18204a" stroke-width="1.6" stroke-linejoin="round">
-              <rect x="174" y="192" width="62" height="36" fill="#f7f2e7" />
-              <rect x="174" y="192" width="62" height="36" fill="url(#hatch)" stroke="none" opacity=".5" />
-              <rect x="200" y="192" width="10" height="36" fill="#a3192b" stroke="none" />
-              <rect x="174" y="205" width="62" height="9" fill="#a3192b" stroke="none" />
-              <path d="M205 192c-10-12-22-6-12 0M205 192c10-12 22-6 12 0" fill="none" stroke="#a3192b" stroke-width="2.4" />
-              <rect x="174" y="192" width="62" height="36" fill="none" />
-            </g>
-          </g>
-        </svg>
-        <p class="scene__status" id="scene-status" aria-live="polite">Ready when you are.</p>
+        <div class="coverage" id="coverage"></div>
+        <footer class="foot">
+          <p>Prices are each shop’s product price, excluding delivery, read from the shop when you search. Links go straight to the product page.</p>
+          <p id="foot-ranking"></p>
+        </footer>
       </div>
-      <p class="scene__caption">The Gift Works <span aria-hidden="true">✶</span> Amsterdam</p>
     </section>
   </main>
 
-  <!-- ============ Results ============ -->
-  <section class="results" id="results" hidden aria-labelledby="results-title" tabindex="-1">
-    <header class="results__head">
-      <h2 id="results-title" class="results__title"></h2>
-      <p class="results__sub" id="results-sub"></p>
-      <div class="results__actions"><button type="button" class="link-btn" data-edit>Edit answers</button></div>
-    </header>
-    <p class="notice" id="results-notice" hidden></p>
-    <ol class="gifts" id="gifts"></ol>
-    <h3 class="more-title" id="more-title" hidden>More gifts in your budget</h3>
-    <ol class="gifts gifts--more" id="gifts-more" hidden></ol>
-    <div class="more-wrap"><button type="button" class="link-btn more-btn" id="show-more" hidden></button></div>
-    <div class="coverage" id="coverage"></div>
-  </section>
-
-  <footer class="foot">
-    <p>Prices are each shop’s product price, excluding delivery, read from the shop when you search. Links go straight to the product page.</p>
-    <p id="foot-ranking"></p>
-  </footer>
-
   <template id="gift-tpl">
     <li class="gift">
-      <div class="gift__stamp perf">
+      <div class="gift__photo">
         <div class="gift__img"></div>
         <span class="gift__no"></span>
       </div>
@@ -344,6 +206,7 @@
     </li>
   </template>
 
+  <script src="/music.js" type="module"></script>
   <script src="/app.js" type="module"></script>
 </body>
 </html>
