@@ -22,6 +22,7 @@ if (LIVE) {
 // ---- stand-in Messages API ----
 let mockMode = 'normal';
 let lastRequest = null;
+let lastImages = 0;
 const mock = http.createServer((req, res) => {
   let body = '';
   req.on('data', (c) => (body += c));
@@ -29,7 +30,10 @@ const mock = http.createServer((req, res) => {
     const parsed = JSON.parse(body);
     lastRequest = { headers: { ...req.headers, 'x-api-key': req.headers['x-api-key'] ? '(present)' : '(missing)' }, body: parsed };
     if (mockMode === 'slow') await new Promise((r) => setTimeout(r, 5000));
-    const list = JSON.parse(parsed.messages[0].content.split('):\n')[1]);
+    const c0 = parsed.messages[0].content;
+    const text = typeof c0 === 'string' ? c0 : c0.find((b) => b.type === 'text').text;
+    lastImages = typeof c0 === 'string' ? 0 : c0.filter((b) => b.type === 'image').length;
+    const list = JSON.parse(text.split('):\n')[1]);
     const picks = list.slice(0, mockMode === 'three' ? 3 : 5).map((c) => ({ id: c.id, reason: `Stand-in reason for ${c.name.slice(0, 30)}` }));
     picks.push({ id: 'not-a-real-id', reason: 'should be dropped' }, { ...picks[0] }); // invalid + duplicate
     const reply = {
@@ -91,6 +95,7 @@ async function scenario(name, input, test = {}, mode = 'normal') {
     const h = lastRequest.headers;
     check(h['anthropic-version'] === '2026-10-21' && h['x-api-key'] === '(present)', 'request carries API key + anthropic-version');
     check(lastRequest.body.output_config?.format?.type === 'json_schema', 'structured output schema sent');
+    check(lastImages > 0, `product photos sent to the model (${lastImages})`);
   }
 }
 
