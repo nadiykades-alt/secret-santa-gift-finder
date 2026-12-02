@@ -113,12 +113,13 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 }
 @keyframes ring { 0% { transform: scale(.85); opacity: .6; } 100% { transform: scale(1.25); opacity: 0; } }
 
+/* sits on the same line as the music button, and on the same left edge as the question column */
 .brand {
-  position: absolute; top: 24px; left: var(--pad); z-index: 40;
-  background: none; border: 0; padding: 6px 0;
-  font-family: var(--display); font-size: clamp(16px, 1.15vw, 22px); color: var(--ice);
+  position: absolute; top: 18px; left: max(var(--pad), calc((100vw - 1460px) / 2)); z-index: 40;
+  height: clamp(42px, 2.8vw, 54px); display: flex; align-items: center;
+  background: none; border: 0; padding: 0;
+  font-family: var(--display); font-weight: 400; font-style: normal; font-size: clamp(16px, 1.15vw, 22px); color: var(--ice);
 }
-.brand em { font-style: italic; }
 .brand:hover { color: var(--text); }
 
 /* ---------- screens ---------- */
@@ -167,7 +168,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .deco img { width: 100%; }
 .deco--ornaments { left: 0; top: 0; width: min(23vw, 42svh); z-index: 2; }
 .deco--polaroids { left: 3.6vw; top: 38svh; width: min(30vw, 54svh); z-index: 2; }
-.deco--girl { left: 87.4vw; bottom: 7svh; width: 6.5vw; z-index: 2; }
+.deco--girl { left: 84vw; bottom: 6svh; width: 9.75vw; z-index: 2; }
 .deco--girl img { transform-origin: 50% 2%; }
 .deco--key { left: 91%; top: calc(var(--aw) * .08); width: calc(var(--aw) * .142); z-index: 3; }
 .deco--key img { transform-origin: 50% 20%; }
@@ -438,7 +439,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 
 /* ================= tablet / mobile ================= */
 @media (max-width: 900px) {
-  .step { grid-template-columns: minmax(0, 620px); justify-items: start; align-content: start; row-gap: 22px; padding-top: 74px; padding-bottom: 60px; }
+  .step { grid-template-columns: minmax(0, 620px); justify-items: start; align-content: start; row-gap: 22px; padding-top: 74px; padding-bottom: 96px; }
   .step .art { order: -1; justify-self: center; height: 24svh; width: auto; max-width: 100%; aspect-ratio: auto; }
   .step .art img { height: 100%; width: auto; }
   .step__q { max-width: none; }
@@ -452,12 +453,14 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 
 @media (max-width: 760px) {
   .intro { --aw: 92vw; min-height: 600px; }
-  .arch { top: max(140px, 22svh); padding: 64px 22px 40px; align-items: start; }
-  .intro__lede { margin: 18px 0 28px; }
+  .arch { top: max(140px, 22svh); padding: 64px 22px 40px; align-items: center; }
+  .intro__title { font-size: 48px; }
+  .intro__lede { margin: 18px 0 30px; }
+  .intro .pill { padding: 18px 42px; font-size: 18px; }
   .deco--ornaments { width: 54vw; left: 0; z-index: 0; }
   .deco--key { left: 80%; top: -6vw; width: 15vw; }
   .deco--polaroids { width: 38vw; left: -3vw; top: auto; bottom: -14vw; }
-  .deco--girl { left: auto; right: 2vw; width: 12vw; bottom: 3svh; z-index: 2; }
+  .deco--girl { left: auto; right: 9vw; width: 13vw; bottom: 3svh; z-index: 2; }
   .brand { top: 22px; }
   .chip span { white-space: normal; }
   .budget__box { padding: 6px 14px; }

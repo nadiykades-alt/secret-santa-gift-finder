@@ -23,8 +23,8 @@ const PAGE = 6; // cards added per "Show more" click
 
 const LABELS = {
   relationship: { colleague: 'A colleague', friend: 'A friend', family: 'A family member' },
-  moods: { funny: 'Funny', aesthetic: 'Aesthetic', cosy: 'Cozy', play: 'Play', christmas: 'Christmas' },
-  recipient: { woman: 'A woman', man: 'A man', kid: 'A kid', anyone: 'Anyone' },
+  moods: { funny: 'Funny', aesthetic: 'Aesthetic', cosy: 'Cozy', play: 'Play', creative: 'Creative', christmas: 'Christmas' },
+  recipient: { woman: 'A woman', man: 'A man', anyone: 'Anyone' },
 };
 const WAIT_LINES = [
   'Checking the gift shops…',
@@ -195,8 +195,9 @@ form.addEventListener('keydown', (e) => {
 const toNum = (v) => Number(String(v).replace(',', '.'));
 const GAP = 5; // the range is always at least €5 wide
 const FLOOR = 10; // nothing under €10 is a proper present
+const CAP = 200; // top of the budget slider
 function paintRange() {
-  const pct = (v) => `${((v - FLOOR) / (100 - FLOOR)) * 100}%`;
+  const pct = (v) => `${((v - FLOOR) / (CAP - FLOOR)) * 100}%`;
   range2.style.setProperty('--a', pct(minRange.value));
   range2.style.setProperty('--b', pct(maxRange.value));
 }
@@ -216,7 +217,7 @@ maxRange.addEventListener('input', () => {
 for (const [input, range] of [[minInput, minRange], [maxInput, maxRange]]) {
   input.addEventListener('input', () => {
     const n = toNum(input.value);
-    if (Number.isFinite(n)) range.value = Math.min(100, Math.max(FLOOR, Math.round(n)));
+    if (Number.isFinite(n)) range.value = Math.min(CAP, Math.max(FLOOR, Math.round(n)));
     $('#budget-error').hidden = true;
     paintRange();
   });
@@ -235,7 +236,7 @@ function readAnswers() {
   };
 }
 function budgetOk(a) {
-  return Number.isFinite(a.budgetMin) && Number.isFinite(a.budgetMax) && a.budgetMin >= FLOOR && a.budgetMax <= 100 && a.budgetMax - a.budgetMin >= GAP;
+  return Number.isFinite(a.budgetMin) && Number.isFinite(a.budgetMax) && a.budgetMin >= FLOOR && a.budgetMax <= CAP && a.budgetMax - a.budgetMin >= GAP;
 }
 
 // ---------- searching screen ----------
@@ -412,8 +413,6 @@ function render(data, answers) {
       all.length < 3
         ? `Only ${all.length} ${all.length === 1 ? 'gift' : 'gifts'} in stock between ${range}. ${widen}`
         : `${all.length} gifts in stock or orderable, ${range}.`;
-    notice.textContent = data.ranking.message;
-    notice.hidden = !data.ranking.message;
     all.slice(0, PAGE).forEach((c, i) => gifts.append(giftCard(c, i)));
     moreQueue = all.slice(PAGE);
     moreTarget = gifts;
@@ -488,14 +487,6 @@ results.addEventListener('click', (e) => {
     goTo(1, { first: true });
   }
 });
-$('#again').addEventListener('click', () => lastAnswers && runSearch(lastAnswers));
+$('#again').addEventListener('click', () => $('#brand').click());
 
 // ---------- footer: what this server can do ----------
-fetch('/api/config')
-  .then((r) => r.json())
-  .then((c) => {
-    $('#foot-ranking').textContent = c.ranking.on
-      ? `Gift picks are ranked by Claude (${c.ranking.model}) from verified shop data.`
-      : 'AI ranking is off on this server; results are shown unranked.';
-  })
-  .catch(() => {});
