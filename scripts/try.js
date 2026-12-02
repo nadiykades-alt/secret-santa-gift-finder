@@ -1,5 +1,5 @@
 // Run one search from the terminal, without the web UI, and print what happened at each step.
-//   node scripts/try.js '{"relationship":"colleague","moods":["funny","unexpected"],"recipient":"anyone","budget":25}'
+//   node scripts/try.js '{"relationship":"colleague","moods":["funny","aesthetic"],"recipient":"anyone","budgetMin":15,"budgetMax":35}'
 // Writes the full trace to traces/<id>.json, same as the server.
 
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ if (fs.existsSync(envFile))
   }
 
 const { runSearch } = await import('../lib/pipeline.js');
-const input = JSON.parse(process.argv[2] || '{"relationship":"colleague","moods":["funny","unexpected"],"recipient":"anyone","budget":25}');
+const input = JSON.parse(process.argv[2] || '{"relationship":"colleague","moods":["funny","aesthetic"],"recipient":"anyone","budgetMin":15,"budgetMax":35}');
 const test = process.argv[3] ? JSON.parse(process.argv[3]) : {};
 
 const started = Date.now();
