@@ -37,7 +37,7 @@ const mock = http.createServer((req, res) => {
       type: 'message',
       role: 'assistant',
       model: parsed.model,
-      content: [{ type: 'text', text: JSON.stringify({ picks }) }],
+      content: [{ type: 'text', text: JSON.stringify({ picks, more: list.slice(5, 12).map((x) => x.id).concat(['not-a-real-id']) }) }],
       stop_reason: 'end_turn',
       usage: { input_tokens: 0, output_tokens: 0 },
     };
@@ -52,7 +52,7 @@ if (!LIVE) {
 }
 
 const { runSearch } = await import('../lib/pipeline.js');
-const ALL = ['itsapresent', 'bpd', 'otherist', 'flyingtiger', 'ikea', 'jysk', 'hema', 'amazon', 'bol'];
+const ALL = ['itsapresent', 'bpd', 'otherist', 'klevering', 'fermliving', 'arhoj', 'flyingtiger', 'ikea', 'jysk', 'hema', 'amazon', 'bol'];
 
 let failures = 0;
 const check = (ok, label) => {
@@ -78,12 +78,13 @@ async function scenario(name, input, test = {}, mode = 'normal') {
   const { r, trace } = await scenario('Normal: colleague | Funny + Aesthetic | Anyone | €15–€35', { relationship: 'colleague', moods: ['funny', 'aesthetic'], recipient: 'anyone', budgetMin: 15, budgetMax: 35 });
   check(r.status === 'ok' && r.ranking.status === 'ranked', 'ranked results returned');
   check(r.picks.length === 5, 'five distinct picks after validation');
+  check(r.others.length === 7 && r.others.every((o) => !r.picks.some((p) => p.id === o.id)), 'Show more is the curated list only (unknown ids dropped)');
   check(new Set(r.picks.map((p) => p.id)).size === r.picks.length, 'no duplicate picks');
   check(trace.model.picksDropped.some((d) => d.why === 'unknown id') && trace.model.picksDropped.some((d) => d.why === 'duplicate' || d.why === 'over 5'), 'invalid and duplicate IDs dropped');
   check([...r.picks, ...r.others].every((c) => c.price >= 15 && c.price <= 35 && /^https:\/\//.test(c.url)), 'every card within €15–€35 with a direct https URL');
-  const BANNED = /\b(mok|mug|sokken|socks?|kaars|candles?(?!\s*holder)|frame|fotolijst|schilderij|poster|vlinder|butterfly|borstel|brush|schort|apron|naakt|naked|sexy)\b/i;
+  const BANNED = /\b(glass|glazen|parfum|perfume|oordop\w*|earplugs?|baby|kerstbal\w*|baubles?|vlinder|butterfly|schort|apron|naakt|naked|sexy|cutter|\w*snijder|schoonmaak\w*|cleaning)\b/i;
   const banned = [...r.picks, ...r.others].filter((c) => BANNED.test(c.name));
-  check(banned.length === 0, `no stop-list items in results${banned.length ? ': ' + banned.map((c) => c.name).join(', ') : ''}`);
+  check(banned.length === 0, `no hard stop-list items in results${banned.length ? ': ' + banned.map((c) => c.name).join(', ') : ''}`);
   check(r.picks.every((p, i, a) => i === 0 || (a[i - 1].availability === 'in_stock') >= (p.availability === 'in_stock')), 'confirmed stock sorted above "check availability"');
   if (!LIVE) {
     const h = lastRequest.headers;
@@ -105,14 +106,14 @@ async function scenario(name, input, test = {}, mode = 'normal') {
 
 // 3. multiple moods
 {
-  const { trace } = await scenario('All five categories | family | kid | €15–€35', { relationship: 'family', moods: ['funny', 'aesthetic', 'cosy', 'play', 'christmas'], recipient: 'kid', budgetMin: 15, budgetMax: 35 });
+  const { trace } = await scenario('All six categories | family | anyone | €15–€35', { relationship: 'family', moods: ['funny', 'aesthetic', 'cosy', 'play', 'creative', 'christmas'], recipient: 'anyone', budgetMin: 15, budgetMax: 35 });
   const moodsQueried = new Set(Object.values(trace.shops).flatMap((s) => s.queries.map((q) => q.mood)));
-  check(['funny', 'aesthetic', 'cosy', 'play', 'christmas'].every((m) => moodsQueried.has(m)), `every category reached a shop query (${[...moodsQueried].join(', ')})`);
+  check(['funny', 'aesthetic', 'cosy', 'play', 'creative', 'christmas'].every((m) => moodsQueried.has(m)), `every category reached a shop query (${[...moodsQueried].join(', ')})`);
 }
 
 // 4. fewer than five
 {
-  const { r } = await scenario('Fewer than five: one shop answers, model likes 3', { relationship: 'colleague', moods: ['aesthetic'], recipient: 'anyone', budgetMin: 10, budgetMax: 20 }, { failRetailers: ALL.filter((x) => x !== 'otherist') }, 'three');
+  const { r } = await scenario('Fewer than five: one shop answers, model likes 3', { relationship: 'colleague', moods: ['funny', 'aesthetic'], recipient: 'anyone', budgetMin: 15, budgetMax: 35 }, { failRetailers: ALL.filter((x) => x !== 'itsapresent') }, 'three');
   check(r.picks.length > 0 && r.picks.length < 5, `shows the actual number (${r.picks.length})`);
 }
 
