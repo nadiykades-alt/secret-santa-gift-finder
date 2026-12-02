@@ -98,8 +98,28 @@ scripts/scenarios.js                        the six verification scenarios
 | The Otherist | otherist.com (Leliegracht 6) | Shopify suggest | Shopify product endpoint |
 | Flying Tiger Copenhagen | flyingtiger.com/nl-nl (Dutch market) | Shopify suggest | Shopify product endpoint |
 | HEMA | hema.nl | `/search?q=` | product page schema.org `Offer` |
+| IKEA | ikea.com/nl/nl | IKEA's own site search (`sik.search.blue.cdtapps.com`) | product page schema.org `Offer` |
+| JYSK | jysk.nl | JYSK's own site search (`POST /service/search/search`) | product page price + JYSK online stock service for the same article |
+| Apple | apple.com/nl | Apple Store search, accessories tab (fixed queries: airtag, beats, magsafe) | product page schema.org `Offer` |
 | Amazon.nl | amazon.nl | `/s?k=` (ads skipped) | `/dp/<ASIN>` buy box: price to pay + availability text + add-to-cart |
 | bol | bol.com | Marketing Catalog API `/products/search` | the API's best-offer price + delivery text |
+
+Not included: **H&M Home** (returns HTTP 403 "Access Denied" to server requests) and **Zara Home**
+(serves a bot-check page). They can be added if a product feed or partner API becomes available.
+
+### Taste rules (Dec 2026 update)
+
+- Categories: **Funny** (makes them laugh), **Aesthetic** (beautiful shapes, deep colours),
+  **Cosy** (little luxuries & care), **Play** (games & clever gadgets), **Christmas**
+  (decorations with a twist). Each maps to specific "wow" search ideas in `lib/ideas.js`
+  (disco lights, coloured glass, mushroom lamps, scents, earplugs, party games, tree ornaments…).
+- Budget is a range, default €15–€35; prices outside it are rejected in code.
+- Stop-list in `lib/pipeline.js`, applied for everyone before the model: crude or vulgar items,
+  and ordinary gifts (socks, mugs, candles, frames, posters, framed butterflies, body brushes,
+  aprons, keyrings, coasters, cases and cables, gift cards and wrapping).
+- The model aims for 5 picks and never pads with ordinary items; fewer than 3 shows
+  "Try a wider budget or add another kind of gift."
+- Everything else that passed verification appears under **Show more**, six photo cards at a time.
 
 If a Shopify product endpoint is rate-limited, the search record is used **only** when the product
 has a single price, so price and stock still describe one offer.
