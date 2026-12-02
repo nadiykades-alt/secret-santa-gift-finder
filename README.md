@@ -54,7 +54,7 @@ Optional: `ANTHROPIC_MODEL` (default `claude-opus-5-5`), `RANK_TIMEOUT_MS` (defa
 ## Architecture (one walkthrough)
 
 ```
-public/index.html · styles.css · app.js     postcard quiz, gift machine, cards
+public/index.html | styles.css | app.js     postcard quiz, gift machine, cards
 server.js                                   static files, POST /api/search, traces (localhost only)
 lib/pipeline.js                             the whole flow, top to bottom ← start reading here
 lib/ideas.js                                moods → Dutch/English search queries
@@ -143,7 +143,7 @@ Traces and `/trace.html` are served to localhost only. The API key is never in t
 
 Trace `traces/2026-12-01T12-31-57-738Z-ccaf.json` (run by `scripts/scenarios.js`, 1 Dec 2026, 13:31 Amsterdam).
 
-**Input:** colleague · Funny + Unexpected · Anyone · €25.
+**Input:** colleague | Funny + Unexpected | Anyone | €25.
 
 **Ideas:** kitchen gadget / keukengadget (the blend), funny gift / grappig cadeau, disco, funny socks / grappige sokken, shower / douche, …
 
