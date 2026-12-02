@@ -156,6 +156,12 @@ tried (Bongo, Workshoppen) have no search or product data this app can verify.
   detail ("The detail"). No delivery-time promise: none of the shop routes report a verified delivery date
   yet, and Amsterdam store stock is not checked.
 - `node scripts/pairs.js` runs four plain-vs-designed pairs through the code rules.
+- Order of checks: right for the person (no intimate products, crude jokes, pet products, or items
+  for other holidays such as Halloween, Easter, Valentine's, Sinterklaas), then the category (Funny =
+  a visual joke; Creative = you make something yourself; a finished art object is Aesthetic), then the
+  design detail. Intimate, pet and other-holiday checks read the name, description and URL, in every branch.
+- `node scripts/controls.js` runs the no-AI control examples (duck bicycle bell in; anal pear, plain
+  lamp, Halloween ghost, candle-holder set and cat advent calendar out).
 
 If a Shopify product endpoint is rate-limited, the search record is used **only** when the product
 has a single price, so price and stock still describe one offer.
