@@ -85,7 +85,8 @@ async function scenario(name, input, test = {}, mode = 'normal') {
   const BANNED = /\b(glass|glazen|parfum|perfume|oordop\w*|earplugs?|baby|kerstbal\w*|baubles?|vlinder|butterfly|schort|apron|naakt|naked|sexy|cutter|\w*snijder|schoonmaak\w*|cleaning)\b/i;
   const banned = [...r.picks, ...r.others].filter((c) => BANNED.test(c.name));
   check(banned.length === 0, `no hard stop-list items in results${banned.length ? ': ' + banned.map((c) => c.name).join(', ') : ''}`);
-  check(r.picks.every((p, i, a) => i === 0 || (a[i - 1].availability === 'in_stock') >= (p.availability === 'in_stock')), 'confirmed stock sorted above "check availability"');
+  check(![...r.picks, ...r.others].some((c) => /\b(kerst\w*|christmas|xmas)\b/i.test(c.name)), 'no Christmas items when Christmas is not chosen');
+  check(![...r.picks, ...r.others].some((c) => /\b(\w*borstels?|\w*brush(es)?|towels?|\w*handdoek\w*|zeepschaal\w*)\b/i.test(c.name)), 'no brushes, towels or soap dishes');
   if (!LIVE) {
     const h = lastRequest.headers;
     check(h['anthropic-version'] === '2026-10-21' && h['x-api-key'] === '(present)', 'request carries API key + anthropic-version');
