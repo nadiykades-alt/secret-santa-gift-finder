@@ -135,6 +135,28 @@ tried (Bongo, Workshoppen) have no search or product data this app can verify.
   a named person are rejected.
 - The footer says plainly that the site is non-commercial: nobody pays to appear.
 
+### Taste rules (Dec 2026, second pass)
+
+- **The test:** every product needs one concrete design detail visible in its photo or named in the
+  seller's description (silhouette, material, print, light effect, unexpected use, visual joke). If the
+  only reason is "beautiful", "cute", "cosy" or "stylish", it is skipped. Same bar across the whole budget.
+- The model gets each candidate's **photo** (one image block per product, labelled with its ID). If a
+  shop's image CDN refuses the fetch, the call is retried once on text alone.
+- Search queries are techniques and objects: wavy wooden frame, photo booth strip frame, pleated paper
+  lamp, mouse lamp, olive bag charm, palette shot glasses, mini ikebana set, art playing cards…
+- **HARD** (never shown): mugs and cups, single candles (candle holders are fine), towels, cooking and
+  cleaning tools, brushes, soap dishes, perfume, earplugs, greeting cards, baby items, plain baubles,
+  food other than treats, furniture and anything 90 cm or more, crude items, gift cards and wrapping.
+- **SOFT** (only if the detail is clear): glasses, laptop sleeves, pouches, frames, notebooks, cards, sets.
+- Without the model, only products whose own name or description names a design detail are shown
+  (`DESIGN_SIGNAL` in `lib/pipeline.js`).
+- Order: strongest finds first; Christmas decorations last, and only when Christmas is chosen. Two colours
+  of one product count once. Two good finds means two results, never padding.
+- Cards: direct link, price, "In stock online" only when the shop confirms it, and one phrase naming the
+  detail ("The detail"). No delivery-time promise: none of the shop routes report a verified delivery date
+  yet, and Amsterdam store stock is not checked.
+- `node scripts/pairs.js` runs four plain-vs-designed pairs through the code rules.
+
 If a Shopify product endpoint is rate-limited, the search record is used **only** when the product
 has a single price, so price and stock still describe one offer.
 
