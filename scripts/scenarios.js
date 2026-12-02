@@ -75,7 +75,7 @@ async function scenario(name, input, test = {}, mode = 'normal') {
 
 // 1. normal path
 {
-  const { r, trace } = await scenario('Normal: colleague · Funny + Aesthetic · Anyone · €15–€35', { relationship: 'colleague', moods: ['funny', 'aesthetic'], recipient: 'anyone', budgetMin: 15, budgetMax: 35 });
+  const { r, trace } = await scenario('Normal: colleague | Funny + Aesthetic | Anyone | €15–€35', { relationship: 'colleague', moods: ['funny', 'aesthetic'], recipient: 'anyone', budgetMin: 15, budgetMax: 35 });
   check(r.status === 'ok' && r.ranking.status === 'ranked', 'ranked results returned');
   check(r.picks.length === 5, 'five distinct picks after validation');
   check(new Set(r.picks.map((p) => p.id)).size === r.picks.length, 'no duplicate picks');
@@ -105,7 +105,7 @@ async function scenario(name, input, test = {}, mode = 'normal') {
 
 // 3. multiple moods
 {
-  const { trace } = await scenario('All five categories · family · kid · €15–€35', { relationship: 'family', moods: ['funny', 'aesthetic', 'cosy', 'play', 'christmas'], recipient: 'kid', budgetMin: 15, budgetMax: 35 });
+  const { trace } = await scenario('All five categories | family | kid | €15–€35', { relationship: 'family', moods: ['funny', 'aesthetic', 'cosy', 'play', 'christmas'], recipient: 'kid', budgetMin: 15, budgetMax: 35 });
   const moodsQueried = new Set(Object.values(trace.shops).flatMap((s) => s.queries.map((q) => q.mood)));
   check(['funny', 'aesthetic', 'cosy', 'play', 'christmas'].every((m) => moodsQueried.has(m)), `every category reached a shop query (${[...moodsQueried].join(', ')})`);
 }

@@ -24,7 +24,7 @@ const r = await runSearch(input, { test, onTrace: (t) => (trace = t) });
 fs.mkdirSync(path.join(ROOT, 'traces'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'traces', `${trace.id}.json`), JSON.stringify(trace, null, 2));
 
-console.log(`\n${r.status} · ranking: ${r.ranking.status} · ${Date.now() - started} ms · trace traces/${trace.id}.json\n`);
+console.log(`\n${r.status} | ranking: ${r.ranking.status} | ${Date.now() - started} ms | trace traces/${trace.id}.json\n`);
 console.log('Shops');
 for (const c of r.coverage) console.log(`  ${c.name.padEnd(24)} ${c.status.padEnd(15)} queries ${c.queries}  found ${c.found}  eligible ${c.eligible}  ${c.message || ''}`);
 console.log('\nQueries');
