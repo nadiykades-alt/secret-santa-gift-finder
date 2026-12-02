@@ -23,7 +23,7 @@ const PAGE = 6; // cards added per "Show more" click
 
 const LABELS = {
   relationship: { colleague: 'A colleague', friend: 'A friend', family: 'A family member' },
-  moods: { funny: 'Funny', aesthetic: 'Aesthetic', cosy: 'Cozy', play: 'Play', creative: 'Creative', christmas: 'Christmas' },
+  moods: { funny: 'Funny', aesthetic: 'Aesthetic', cosy: 'Cozy', interior: 'Interior', fun: 'Fun', christmas: 'Christmas', play: 'Fun', creative: 'Fun' },
   recipient: { woman: 'A woman', man: 'A man', anyone: 'Anyone' },
 };
 const WAIT_LINES = [
@@ -42,9 +42,12 @@ const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-d
 const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' });
 function checkedLabel(iso) {
   if (!iso) return '';
-  const d = new Date(iso);
+  // Manual checks carry only a date (YYYY-MM-DD): show the day, never an invented time.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+  const d = new Date(dateOnly ? iso + 'T12:00:00' : iso);
   const sameDay = dayFmt.format(d) === dayFmt.format(new Date());
-  return `Offer checked ${sameDay ? 'today' : dayFmt.format(d)} at ${timeFmt.format(d)}`;
+  const day = sameDay ? 'today' : dayFmt.format(d);
+  return dateOnly ? `Price and stock checked ${day}` : `Price and stock checked ${day} at ${timeFmt.format(d)}`;
 }
 
 // ---------- screens ----------
@@ -229,7 +232,8 @@ function readAnswers() {
   const fd = new FormData(form);
   return {
     relationship: fd.get('relationship') || 'friend',
-    moods: fd.getAll('moods'),
+    // Play and Creative were merged into Fun; older values are mapped the same way on the server.
+    moods: [...new Set(fd.getAll('moods').map((m) => ({ play: 'fun', creative: 'fun' })[m] || m))],
     recipient: fd.get('recipient') || 'anyone',
     budgetMin: toNum(fd.get('budgetMin')),
     budgetMax: toNum(fd.get('budgetMax')),
@@ -280,10 +284,12 @@ function giftCard(card, index, { numbered = false } = {}) {
   $('.gift__no', li).textContent = numbered ? String(index + 1) : '';
   const shop = $('.gift__shop', li);
   shop.textContent = card.retailerName;
-  if (card.amsterdamShop) {
+  const f = card.fulfilment || {};
+  if (f.amsterdamStore) {
+    // A label only: it never claims the item is in stock in that store.
     const ams = document.createElement('span');
     ams.className = 'gift__ams';
-    ams.textContent = 'Amsterdam shop';
+    ams.textContent = 'Amsterdam Store';
     shop.append(ams);
   }
   const nameEl = $('.gift__name', li);
@@ -296,6 +302,10 @@ function giftCard(card, index, { numbered = false } = {}) {
   $('.gift__price', li).textContent = fmtEuro(card.price);
   const av = $('.gift__avail', li);
   av.textContent = card.availability === 'in_stock' ? 'In stock online' : 'Check availability';
+  // How to get it: delivery terms come first; store stock and pickup only when the shop confirmed them.
+  const how = [f.delivery?.text ? 'NL delivery: ' + f.delivery.text.replace(/^./, (c) => c.toLowerCase()) : null, f.storeStock ? 'In stock at ' + f.storeStock : null, f.pickup ? 'Pickup available' : null].filter(Boolean);
+  $('.gift__how', li).textContent = how.join('. ');
+  $('.gift__how', li).hidden = !how.length;
   av.classList.add(card.availability === 'in_stock' ? 'gift__avail--in' : 'gift__avail--check');
   const a = $('.gift__link', li);
   a.href = card.url;
@@ -375,7 +385,7 @@ function render(data, answers) {
     return;
   }
 
-  if (data.ranking.status === 'ranked') {
+  if (data.picks.length) {
     const n = data.picks.length;
     title.textContent = n === 1 ? 'I found it!' : 'I’d wrap these.';
     sub.textContent =
