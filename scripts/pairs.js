@@ -1,6 +1,5 @@
 // Checks the code-level taste rules on four "plain vs designed" pairs at the same budget (€15–€35).
-// The model applies the same test with the product photo; this shows what reaches it, and what the
-// site shows when the model is unavailable.
+// General search shows only products whose own page names the design detail.
 import { _rules } from '../lib/pipeline.js';
 const { tasteReject, isSoft, hasDesignSignal } = _rules;
 const input = { moods: ['aesthetic', 'cosy'], budgetMin: 15, budgetMax: 35 };
@@ -16,8 +15,9 @@ const verdict = (name) => {
   const r = { name, description: '' };
   const soft = isSoft(name);
   const signal = hasDesignSignal(r);
-  if (!signal) return `to the model only (it must see the detail in the photo); hidden when the model is unavailable${soft ? ', everyday object' : ''}`;
-  return `to the model; also shown when the model is unavailable (detail named by the seller${soft ? ', everyday object' : ''})`;
+  if (!signal) return `hidden in general search (no design detail named)${soft ? ', everyday object' : ''}`;
+  if (soft) return 'hidden in general search (everyday object; only from the curated list)';
+  return 'shown from general search (detail named by the seller)';
 };
 for (const [plain, designed] of pairs) {
   console.log(`\n${plain}\n   -> ${verdict(plain)}\n${designed}\n   -> ${verdict(designed)}`);
