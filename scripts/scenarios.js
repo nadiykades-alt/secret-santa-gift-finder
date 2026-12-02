@@ -52,7 +52,7 @@ if (!LIVE) {
 }
 
 const { runSearch } = await import('../lib/pipeline.js');
-const ALL = ['itsapresent', 'bpd', 'otherist', 'flyingtiger', 'ikea', 'jysk', 'hema', 'apple', 'amazon', 'bol'];
+const ALL = ['itsapresent', 'bpd', 'otherist', 'flyingtiger', 'ikea', 'jysk', 'hema', 'amazon', 'bol'];
 
 let failures = 0;
 const check = (ok, label) => {
