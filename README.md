@@ -96,6 +96,9 @@ scripts/scenarios.js                        the six verification scenarios
 | It's a Present | itsapresent.nl (the .com is a parked domain) | Shopify `/search/suggest.json` | `/products/<handle>.js` variant price + `available` |
 | By Popular Demand | bpd.nu, Raadhuisstraat 2 (I found no shop called "About Popular Demand"; BPD is the Amsterdam gift shop with that name) | shop search page | product page schema.org `Offer` |
 | The Otherist | otherist.com (Leliegracht 6) | Shopify suggest | Shopify product endpoint |
+| &klevering | klevering.com | Shopify suggest | Shopify product endpoint |
+| Ferm Living | fermliving.com | Shopify suggest | Shopify product endpoint |
+| Studio Arhoj | arhoj.com | Shopify suggest | Shopify product endpoint |
 | Flying Tiger Copenhagen | flyingtiger.com/nl-nl (Dutch market) | Shopify suggest | Shopify product endpoint |
 | HEMA | hema.nl | `/search?q=` | product page schema.org `Offer` |
 | IKEA | ikea.com/nl/nl | IKEA's own site search (`sik.search.blue.cdtapps.com`) | product page schema.org `Offer` |
@@ -103,25 +106,34 @@ scripts/scenarios.js                        the six verification scenarios
 | Amazon.nl | amazon.nl | `/s?k=` (ads skipped) | `/dp/<ASIN>` buy box: price to pay + availability text + add-to-cart |
 | bol | bol.com | Marketing Catalog API `/products/search` | the API's best-offer price + delivery text |
 
-Not included: **H&M Home** (returns HTTP 403 "Access Denied" to server requests) and **Zara Home**
-(serves a bot-check page). They can be added if a product feed or partner API becomes available.
-Apple was tried and removed: its accessories (AirTag cases, cables) never met the gift bar.
+Not included: **H&M Home** (returns HTTP 403 "Access Denied" to server requests), **Zara Home** and
+**De Bijenkorf** (both serve a bot-check page). They can be added if a product feed or partner API
+becomes available. Apple was tried and removed: its accessories never met the gift bar.
+Design shops added in Dec 2026: **&klevering** (Amsterdam), **Ferm Living** and **Studio Arhoj**
+(Denmark, deliver to the Netherlands within a week). All three are Shopify, prices in EUR.
+Workshop vouchers (pottery, painting, singing) are wanted but not yet searchable: the voucher sites
+tried (Bongo, Workshoppen) have no search or product data this app can verify.
 
 ### Taste rules (Dec 2026 update)
 
-- Categories: **Funny** (makes them laugh), **Aesthetic** (beautiful shapes, deep colours),
-  **Cosy** (little luxuries & care), **Play** (games & clever gadgets), **Christmas**
-  (decorations with a twist). Each maps to specific "wow" search ideas in `lib/ideas.js`
-  (disco lights, mushroom lamps, wavy mirrors, bath bombs, party games, snow globes, advent calendars…).
-- Budget is a range, default €15–€35, never below €10; prices outside it are rejected in code.
-- Stop-list in `lib/pipeline.js`, applied for everyone before the model: crude or vulgar items,
-  and ordinary gifts (socks, mugs, candles, frames, posters, framed butterflies, body brushes,
-  aprons, keyrings, coasters, cases and cables, gift cards and wrapping, drinking glasses and
-  carafes, perfume, earplugs, plain tree ornaments, greeting cards, baby items, duvets, napkins,
-  "set of N" basics).
-- The model aims for 5 picks and never pads with ordinary items; fewer than 3 shows
-  "Try a wider budget or add another kind of gift."
-- Everything else that passed verification appears under **Show more**, six photo cards at a time.
+- Categories: **Funny**, **Aesthetic**, **Cozy**, **Play**, **Creative** (kits and workshops to make
+  things) and **Christmas** (with a twist). Each maps to concrete search ideas in `lib/ideas.js`, taken
+  from the site owner's own examples: wavy frames, pleated mini lamps, painted pepper mills, olive
+  dishes, art playing cards, tear-off calendars, polka-dot throws, pottery kits, snow globes…
+- Budget is a range, default €15–€35, from €10 up to €200; prices outside it are rejected in code.
+- Two stop-lists in `lib/pipeline.js`:
+  - **HARD**, never shown: crude items, gift cards and wrapping, drinking glasses, perfume, earplugs,
+    baby items, plain baubles, greeting cards, duvets and napkins, and anything that makes the person
+    work (cutters, peelers, graters, cleaning, detergent storage).
+  - **SOFT**, everyday objects (mugs, candles, frames, notebooks, socks, cards…): only shown when the
+    model picks an unusual, designer version (a wavy frame, a sculptural candle). The unranked browse
+    list never shows them.
+- Near-duplicates (same product in another colour or size) are collapsed in code before the model
+  sees them, and the model is told never to return two products of the same kind.
+- The model returns up to 5 **picks** with reasons, plus a curated **more** list (up to 18, all
+  different kinds). **Show more** shows only that curated list. Products built around a celebrity or
+  a named person are rejected.
+- The footer says plainly that the site is non-commercial: nobody pays to appear.
 
 If a Shopify product endpoint is rate-limited, the search record is used **only** when the product
 has a single price, so price and stock still describe one offer.
