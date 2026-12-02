@@ -4,8 +4,7 @@
 //   GET  /api/traces       list of recent request traces   (localhost only)
 //   GET  /api/traces/:id   one full trace                  (localhost only)
 //   GET  /trace.html       a readable viewer for those traces
-// Secrets live in .env and are only read here; they never reach the browser or a trace file.
-
+// 
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +23,6 @@ if (fs.existsSync(envFile)) {
 
 const { runSearch } = await import('./lib/pipeline.js');
 const { RETAILERS } = await import('./lib/retailers.js');
-const { isConfigured: modelConfigured, MODEL } = await import('./lib/rank.js');
 
 const PORT = Number(process.env.PORT || 3000);
 const TRACE_DIR = path.join(ROOT, 'traces');
@@ -70,7 +68,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/config') {
       return send(res, 200, {
         shops: RETAILERS.map((r) => ({ id: r.id, name: r.name, amsterdam: !!r.amsterdam, needs: r.requiresConfig?.() || null })),
-        ranking: modelConfigured() ? { on: true, model: MODEL() } : { on: false },
+        ranking: { on: false, source: 'curated list + rules' },
       });
     }
 
@@ -103,7 +101,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Secret Santa Gift Finder on http://localhost:${PORT}`);
-  console.log(`  AI ranking: ${modelConfigured() ? `on (${MODEL()})` : 'OFF — set ANTHROPIC_API_KEY in .env'}`);
+  console.log('  No AI calls: curated list first, then general search.');
   for (const r of RETAILERS) console.log(`  ${r.name.padEnd(24)} ${r.requiresConfig?.() ? 'NOT SEARCHED — ' + r.requiresConfig() : r.route}`);
   console.log(`  Traces: ./traces  and  http://localhost:${PORT}/trace.html`);
 });
