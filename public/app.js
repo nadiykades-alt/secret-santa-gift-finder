@@ -320,7 +320,7 @@ function giftCard(card, index) {
   }
   $('.gift__price', li).textContent = fmtEuro(card.price);
   const av = $('.gift__avail', li);
-  av.textContent = card.availability === 'in_stock' ? 'In stock online' : 'Check availability';
+  av.textContent = card.availability === 'in_stock' ? 'In stock online' : card.availability === 'orderable' ? 'Orderable online' : 'Check availability';
   // How to get it: delivery terms come first; store stock and pickup only when the shop confirmed them.
   const how = [f.delivery?.text ? 'NL delivery: ' + f.delivery.text.replace(/^./, (c) => c.toLowerCase()) : null, f.storeStock ? 'In stock at ' + f.storeStock : null, f.pickup ? 'Pickup available' : null].filter(Boolean);
   $('.gift__how', li).textContent = how.join('. ');
