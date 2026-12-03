@@ -151,15 +151,12 @@
     <section class="screen results" id="results" hidden aria-labelledby="results-title" tabindex="-1">
       <div class="quiz__bg" aria-hidden="true"></div>
       <div class="results__wrap">
+        <div class="results__top">
         <header class="results__head">
           <p class="kicker" id="results-kicker"></p>
           <h2 class="display results__title" id="results-title"></h2>
           <p class="results__sub" id="results-sub"></p>
           <div class="results__actions">
-            <button class="ghost" type="button" data-edit>
-              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
-              Edit answers
-            </button>
             <button class="ghost" type="button" id="again">
               <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
               New search
@@ -167,6 +164,37 @@
           </div>
           <p class="notice" id="results-notice" hidden></p>
         </header>
+
+        <details class="filters" id="filters">
+          <summary class="filters__summary">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            Filters
+          </summary>
+          <div class="filters__body">
+            <fieldset class="filters__group">
+              <legend>Where to buy</legend>
+              <div class="seg" role="radiogroup">
+                <label><input type="radio" name="f-where" value="all" checked /><span>Anywhere</span></label>
+                <label><input type="radio" name="f-where" value="store" /><span>Amsterdam store</span></label>
+                <label><input type="radio" name="f-where" value="online" /><span>Online only</span></label>
+              </div>
+              <p class="filters__note">“Amsterdam store”: the shop has a store in Amsterdam. Stock in the store itself isn’t checked.</p>
+            </fieldset>
+            <fieldset class="filters__group">
+              <legend>Kind of gift</legend>
+              <div class="filters__kinds" id="f-kinds"></div>
+            </fieldset>
+            <fieldset class="filters__group">
+              <legend>Budget <span class="filters__range" id="f-range-text"></span></legend>
+              <div class="range2 range2--small" id="f-range2">
+                <input type="range" id="f-min" min="10" max="200" step="1" value="15" aria-label="Lowest price" />
+                <input type="range" id="f-max" min="10" max="200" step="1" value="35" aria-label="Highest price" />
+              </div>
+            </fieldset>
+            <p class="filters__status" id="f-status" aria-live="polite"></p>
+          </div>
+        </details>
+        </div>
 
         <ol class="gifts" id="gifts"></ol>
         <h3 class="display more-title" id="more-title" hidden>More checked gifts</h3>

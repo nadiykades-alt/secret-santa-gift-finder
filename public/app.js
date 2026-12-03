@@ -363,16 +363,99 @@ moreBtn.addEventListener('click', showMore);
 function emptyBox(html) {
   const box = document.createElement('div');
   box.className = 'empty';
-  box.innerHTML = html;
-  const b = document.createElement('button');
-  b.className = 'link-btn';
-  b.dataset.edit = '';
-  b.textContent = 'Edit answers';
-  box.append(b);
+  box.innerHTML = html + '<p>Change the filters, or start a new search.</p>';
   return box;
 }
 
-function render(data, answers) {
+// ---------- filters (top right of the results) ----------
+// "Where to buy" filters the cards already found. Kind of gift and budget ask the shops again.
+const filters = $('#filters');
+const fMin = $('#f-min');
+const fMax = $('#f-max');
+let lastData = null;
+const whereFilter = () => $('input[name=f-where]:checked')?.value || 'all';
+const hasStore = (c) => !!c.fulfilment?.amsterdamStore;
+
+function paintFilterRange() {
+  const pct = (v) => `${((v - FLOOR) / (CAP - FLOOR)) * 100}%`;
+  $('#f-range2').style.setProperty('--a', pct(fMin.value));
+  $('#f-range2').style.setProperty('--b', pct(fMax.value));
+  $('#f-range-text').textContent = fmtRange(+fMin.value, +fMax.value);
+}
+function syncFilters(answers) {
+  const box = $('#f-kinds');
+  box.replaceChildren();
+  for (const m of ['funny', 'aesthetic', 'cosy', 'interior', 'fun', 'christmas']) {
+    const l = document.createElement('label');
+    l.innerHTML = `<input type="checkbox" value="${m}"><span>${LABELS.moods[m]}</span>`;
+    l.firstChild.checked = answers.moods.includes(m);
+    box.append(l);
+  }
+  fMin.value = answers.budgetMin;
+  fMax.value = answers.budgetMax;
+  paintFilterRange();
+  filters.open = matchMedia('(min-width: 901px)').matches;
+}
+let filterTimer = null;
+function filtersChanged() {
+  const moods = $$('#f-kinds input:checked').map((i) => i.value);
+  clearTimeout(filterTimer);
+  if (!moods.length) {
+    $('#f-status').textContent = 'Keep at least one kind of gift.';
+    return;
+  }
+  $('#f-status').textContent = 'Updating…';
+  filterTimer = setTimeout(() => refresh({ ...lastAnswers, moods, budgetMin: +fMin.value, budgetMax: +fMax.value }), 500);
+}
+$('#f-kinds').addEventListener('change', filtersChanged);
+fMin.addEventListener('input', () => {
+  if (+fMin.value > +fMax.value - GAP) fMin.value = +fMax.value - GAP;
+  paintFilterRange();
+  filtersChanged();
+});
+fMax.addEventListener('input', () => {
+  if (+fMax.value < +fMin.value + GAP) fMax.value = +fMin.value + GAP;
+  if (+fMax.value < FLOOR + GAP) fMax.value = FLOOR + GAP;
+  paintFilterRange();
+  filtersChanged();
+});
+for (const r of $$('input[name=f-where]')) r.addEventListener('change', () => lastData && render(lastData, lastAnswers, { keepFilters: true }));
+
+// A quiet search: the cards stay on screen, dimmed, until the new ones arrive.
+async function refresh(answers) {
+  lastAnswers = answers;
+  inFlight?.abort();
+  const ctrl = (inFlight = new AbortController());
+  results.classList.add('is-updating');
+  let data;
+  try {
+    const res = await fetch('/api/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers), signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    data = await res.json();
+  } catch {
+    if (ctrl !== inFlight) return;
+    data = { status: 'error', coverage: [], picks: [], others: [], ranking: { status: 'skipped' } };
+  }
+  if (ctrl !== inFlight) return;
+  results.classList.remove('is-updating');
+  $('#f-status').textContent = '';
+  render(data, answers, { keepFilters: true });
+}
+
+function render(data, answers, { keepFilters = false } = {}) {
+  lastData = data;
+  if (!keepFilters) {
+    syncFilters(answers);
+    $('input[name=f-where][value=all]').checked = true;
+  }
+  // "Where to buy": the same cards, in the same order, kept or left out by the shop's Amsterdam store.
+  const where = whereFilter();
+  if (where !== 'all' && data.status === 'ok') {
+    const keep = (c) => (where === 'store' ? hasStore(c) : !hasStore(c));
+    const all = [...data.picks, ...data.others].filter(keep);
+    data = { ...data, picks: all.slice(0, PAGE), others: all.slice(PAGE) };
+    if (!all.length) data = { ...data, status: 'empty', whereEmpty: where };
+  }
   const gifts = $('#gifts');
   const notice = $('#results-notice');
   gifts.replaceChildren();
@@ -397,7 +480,9 @@ function render(data, answers) {
       emptyBox(
         data.status === 'error'
           ? '<p>None of the gift shops could be reached just now, so there is nothing I can vouch for. Try again in a minute.</p>'
-          : `<p>I searched the shops below but found nothing special in stock between ${range}. ${widen}</p>`
+          : data.whereEmpty
+            ? `<p>No gift here ${data.whereEmpty === 'store' ? 'comes from a shop with an Amsterdam store' : 'is online only'}, ${range}. Set “Where to buy” to Anywhere to see them all.</p>`
+            : `<p>I searched the shops below but found nothing special in stock between ${range}. ${widen}</p>`
       )
     );
     updateMoreButton();
@@ -491,12 +576,6 @@ form.addEventListener('submit', (e) => {
   runSearch(answers);
 });
 
-results.addEventListener('click', (e) => {
-  if (e.target.closest('[data-edit]')) {
-    show(form);
-    goTo(1, { first: true });
-  }
-});
 $('#again').addEventListener('click', () => $('#brand').click());
 
 // ---------- footer: what this server can do ----------
