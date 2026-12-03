@@ -394,7 +394,7 @@ function syncFilters(answers) {
   fMin.value = answers.budgetMin;
   fMax.value = answers.budgetMax;
   paintFilterRange();
-  filters.open = matchMedia('(min-width: 901px)').matches;
+  filters.open = false; // it opens over the cards, so it starts closed
 }
 let filterTimer = null;
 function filtersChanged() {
@@ -579,3 +579,14 @@ form.addEventListener('submit', (e) => {
 $('#again').addEventListener('click', () => $('#brand').click());
 
 // ---------- footer: what this server can do ----------
+
+// The filter panel lies over the cards: a click outside it or Escape closes it.
+document.addEventListener('click', (e) => {
+  if (filters.open && !filters.contains(e.target)) filters.open = false;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && filters.open) {
+    filters.open = false;
+    $('.filters__summary').focus();
+  }
+});
