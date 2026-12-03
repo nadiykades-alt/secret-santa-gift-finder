@@ -335,14 +335,14 @@ function giftCard(card, index) {
   return li;
 }
 
-// The rest of the checked gifts arrive eight at a time as the visitor scrolls (the button stays as a fallback).
+// The rest of the checked gifts: "Show more" adds eight at a time, as often as the visitor likes, until none are left.
 let moreQueue = [];
 let moreTarget = null;
 const moreBtn = $('#show-more');
 function updateMoreButton() {
   moreBtn.hidden = moreQueue.length === 0;
   const n = Math.min(PAGE, moreQueue.length);
-  moreBtn.textContent = `Show ${n} more ${n === 1 ? 'gift' : 'gifts'} (${moreQueue.length} left)`;
+  moreBtn.textContent = `Show more (${moreQueue.length} more ${moreQueue.length === 1 ? 'gift' : 'gifts'})`;
 }
 function showMore() {
   if (moreTarget === $('#gifts-more')) {
@@ -358,12 +358,6 @@ function showMore() {
   updateMoreButton();
 }
 moreBtn.addEventListener('click', showMore);
-// Endless list: when the button comes into view, the next eight load by themselves.
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting) && moreQueue.length && !results.hidden) showMore();
-  }, { rootMargin: '600px 0px' }).observe(moreBtn);
-}
 
 
 function emptyBox(html) {
