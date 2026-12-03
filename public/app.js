@@ -19,7 +19,7 @@ const calm = () => reduceMotion.matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, calm() ? 0 : ms));
 
 const STEPS = 4;
-const PAGE = 6; // cards added per "Show more" click
+const PAGE = 8; // cards added each time the visitor reaches the end of the list
 
 const LABELS = {
   relationship: { colleague: 'A colleague', friend: 'A friend', family: 'A family member' },
@@ -199,7 +199,12 @@ const toNum = (v) => Number(String(v).replace(',', '.'));
 const GAP = 5; // the range is always at least €5 wide
 const FLOOR = 10; // nothing under €10 is a proper present
 const CAP = 200; // top of the budget slider
+// The box grows with the number, so €200 fits as well as €15.
+function fitBudget() {
+  for (const i of [minInput, maxInput]) i.style.width = Math.max(2, String(i.value).length) + 0.3 + 'ch';
+}
 function paintRange() {
+  fitBudget();
   const pct = (v) => `${((v - FLOOR) / (CAP - FLOOR)) * 100}%`;
   range2.style.setProperty('--a', pct(minRange.value));
   range2.style.setProperty('--b', pct(maxRange.value));
@@ -226,6 +231,21 @@ for (const [input, range] of [[minInput, minRange], [maxInput, maxRange]]) {
   });
 }
 paintRange();
+
+// The budget starts from who the gift is for: family €75-200, everyone else €15-35.
+// Once the visitor moves the budget themselves, changing the answer no longer resets it.
+const DEFAULT_BUDGET = { family: [75, 200], other: [15, 35] };
+let budgetTouched = false;
+for (const el of [minRange, maxRange, minInput, maxInput]) el.addEventListener("input", (e) => { if (e.isTrusted) budgetTouched = true; });
+for (const radio of form.querySelectorAll("input[name=relationship]")) {
+  radio.addEventListener("change", () => {
+    if (budgetTouched) return;
+    const [lo, hi] = DEFAULT_BUDGET[radio.value] || DEFAULT_BUDGET.other;
+    minRange.value = minInput.value = lo;
+    maxRange.value = maxInput.value = hi;
+    paintRange();
+  });
+}
 
 // ---------- answers ----------
 function readAnswers() {
@@ -268,7 +288,7 @@ function startSearching() {
 const PLACEHOLDER = `<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="30" width="52" height="38"/><rect x="10" y="22" width="60" height="10"/><path d="M40 22v46M40 22c-8-14-20-8-10 0M40 22c8-14 20-8 10 0"/></g></svg>`;
 const EXT = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`;
 
-function giftCard(card, index, { numbered = false } = {}) {
+function giftCard(card, index) {
   const li = $('#gift-tpl').content.firstElementChild.cloneNode(true);
   li.style.setProperty('--i', index % PAGE);
   const img = $('.gift__img', li);
@@ -281,7 +301,6 @@ function giftCard(card, index, { numbered = false } = {}) {
     el.onerror = () => (img.innerHTML = PLACEHOLDER);
     img.append(el);
   } else img.innerHTML = PLACEHOLDER;
-  $('.gift__no', li).textContent = numbered ? String(index + 1) : '';
   const shop = $('.gift__shop', li);
   shop.textContent = card.retailerName;
   const f = card.fulfilment || {};
@@ -316,7 +335,7 @@ function giftCard(card, index, { numbered = false } = {}) {
   return li;
 }
 
-// "Show more": the rest of the verified gifts arrive in pages of six, as full photo cards.
+// The rest of the checked gifts arrive eight at a time as the visitor scrolls (the button stays as a fallback).
 let moreQueue = [];
 let moreTarget = null;
 const moreBtn = $('#show-more');
@@ -339,6 +358,12 @@ function showMore() {
   updateMoreButton();
 }
 moreBtn.addEventListener('click', showMore);
+// Endless list: when the button comes into view, the next eight load by themselves.
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting) && moreQueue.length && !results.hidden) showMore();
+  }, { rootMargin: '600px 0px' }).observe(moreBtn);
+}
 
 
 function emptyBox(html) {
@@ -391,10 +416,10 @@ function render(data, answers) {
     sub.textContent =
       n < 3
         ? `Only ${n} ${n === 1 ? 'gift' : 'gifts'} made the cut for ${forWhom}, ${range}. ${widen}`
-        : n < 5
+        : n < 8
           ? `${n} gifts that really made the cut for ${forWhom}, ${range}.`
           : `${n} gifts for ${forWhom}, ${range}.`;
-    data.picks.forEach((c, i) => gifts.append(giftCard(c, i, { numbered: true })));
+    data.picks.forEach((c, i) => gifts.append(giftCard(c, i)));
     moreQueue = [...data.others];
     moreTarget = $('#gifts-more');
   } else {
